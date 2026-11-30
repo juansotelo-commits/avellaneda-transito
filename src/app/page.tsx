@@ -8,6 +8,7 @@ import ReportModal from '@/components/ReportModal';
 import CabaRouteModal from '@/components/CabaRouteModal';
 import AddressSearch, { type SearchPlace } from '@/components/AddressSearch';
 import MapLegend from '@/components/MapLegend';
+import InstallPrompt from '@/components/InstallPrompt';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
 
 
@@ -326,6 +327,8 @@ export default function HomePage() {
           {'\u26A0\uFE0F REPORTAR'}
         </button>
       </footer>
+      {/* Se muestra solo cuando no hay otro cartel abierto. */}
+      <InstallPrompt blocked={showLocationPrompt || showReportModal || showCabaModal || pickLocationMode || !!selectedSignal || !!selectedIncident} />
       <ReportModal key={presetSignalForReport?.id ?? 'free'} open={showReportModal} coords={pickedCoords} presetSignal={presetSignalForReport}
         onRequestMapPick={() => { setShowReportModal(false); setPickLocationMode(true); }} onClose={() => setShowReportModal(false)} onSubmitted={loadOverview} />
       <CabaRouteModal open={showCabaModal} onClose={() => setShowCabaModal(false)} />
