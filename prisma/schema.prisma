@@ -95,6 +95,10 @@ model IncidentReport {
   resolvedAt      DateTime?
 
   votes           ReportVote[]
+  // Huella cifrada de la conexión que lo envió (para el límite de reportes por persona).
+  reporterIpHash  String?
+
+  @@index([reporterIpHash, reportedAt])
 }
 
 model ReportVote {
@@ -105,9 +109,11 @@ model ReportVote {
   user       User?    @relation(fields: [userId], references: [id])
   voterKey   String
   voteType   String
+  ipHash     String?
   createdAt  DateTime @default(now())
 
   @@unique([reportId, voterKey])
+  @@index([ipHash, createdAt])
 }
 
 model StatusHistory {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { calculateReliability } from '@/lib/reliability';
+import { LIMITS, clientFingerprint, minutesAgo } from '@/lib/rate-limit';
 import type { IncidentType } from '@/types/traffic';
 
 const VoteSchema = z.object({
@@ -22,8 +23,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   });
   if (existing) return NextResponse.json({ error: 'Ya validaste este reporte desde este dispositivo' }, { status: 409 });
 
+  // Borrar los datos del navegador alcanza para "ser otro dispositivo"; por eso también se limita por conexión.
+  const ipHash = clientFingerprint(req);
+  const [sameReportFromIp, lastHourFromIp] = await Promise.all([
+    prisma.reportVote.count({ where: { reportId: id, ipHash } }),
+    prisma.reportVote.count({ where: { ipHash, createdAt: { gte: minutesAgo(60) } } }),
+  ]);
+  if (sameReportFromIp >= LIMITS.votesPerReportPerIp) {
+    return NextResponse.json({ error: 'Ya se registraron votos para este reporte desde tu conexión.' }, { status: 409 });
+  }
+  if (lastHourFromIp >= LIMITS.votesPerHour) {
+    return NextResponse.json({ error: 'Registraste muchos votos seguidos. Esperá un rato y probá de nuevo.' }, { status: 429 });
+  }
+
   await prisma.reportVote.create({
-    data: { reportId: id, voterKey: parsed.data.voterKey, voteType: parsed.data.voteType },
+    data: { reportId: id, voterKey: parsed.data.voterKey, voteType: parsed.data.voteType, ipHash },
   });
 
   const nextConfirmations = incident.confirmations + (parsed.data.voteType === 'CONFIRM' ? 1 : 0);

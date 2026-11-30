@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getIncidentSeverity } from '@/lib/reliability';
+import { LIMITS, clientFingerprint, minutesAgo } from '@/lib/rate-limit';
 import type { IncidentType, SignalStatus } from '@/types/traffic';
 
 const ReportSchema = z.object({
@@ -33,6 +34,23 @@ export async function POST(req: NextRequest) {
     const muni = await prisma.municipality.findUnique({ where: { slug: 'avellaneda' } });
     if (!muni) return NextResponse.json({ error: 'Municipio no inicializado' }, { status: 500 });
 
+    // Límite por persona: frena reportes falsos en cantidad desde una misma conexión.
+    const ipHash = clientFingerprint(req);
+    const [last15, lastDay, recentSameType] = await Promise.all([
+      prisma.incidentReport.count({ where: { reporterIpHash: ipHash, reportedAt: { gte: minutesAgo(15) } } }),
+      prisma.incidentReport.count({ where: { reporterIpHash: ipHash, reportedAt: { gte: minutesAgo(24 * 60) } } }),
+      prisma.incidentReport.findMany({
+        where: { reporterIpHash: ipHash, type: data.type, reportedAt: { gte: minutesAgo(LIMITS.sameReportMinutes) } },
+        select: { lat: true, lng: true },
+      }),
+    ]);
+    if (last15 >= LIMITS.reportsPer15Min || lastDay >= LIMITS.reportsPerDay) {
+      return NextResponse.json({ error: 'Enviaste muchos reportes seguidos. Esperá un rato y probá de nuevo.' }, { status: 429 });
+    }
+    if (recentSameType.some((r) => distM(r.lat, r.lng, data.lat, data.lng) <= LIMITS.sameReportMeters)) {
+      return NextResponse.json({ error: 'Ya reportaste este problema hace un rato. Si sigue igual, confirmalo desde el mapa.' }, { status: 409 });
+    }
+
     const photoUrl = data.photoBase64 && /^data:image\/(png|jpeg|jpg|webp);base64,/.test(data.photoBase64) && data.photoBase64.length <= 550000
       ? data.photoBase64 : null;
 
@@ -52,7 +70,7 @@ export async function POST(req: NextRequest) {
         type: data.type, severity: getIncidentSeverity(data.type as IncidentType),
         description: data.description?.trim() || null, addressLabel: data.addressLabel?.trim() || null,
         photoUrl, lat: data.lat, lng: data.lng, status: 'ACTIVO', sourceType: 'CITIZEN',
-        confirmations: 1, resolutions: 0, reliability: 0.45,
+        confirmations: 1, resolutions: 0, reliability: 0.45, reporterIpHash: ipHash,
       },
     });
 
