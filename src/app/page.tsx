@@ -57,6 +57,8 @@ export default function HomePage() {
   const [live, setLive] = useState<LiveTrafficResponse | null>(null);
   const [showLive, setShowLive] = useState(true);
   const [showNews, setShowNews] = useState(false);
+  // Si el mapa se mueve fuera de Avellaneda, se avisa que ahí todavía no hay datos.
+  const [outsideCoverage, setOutsideCoverage] = useState(false);
   const [parking, setParking] = useState<ParkingDTO[]>([]);
   const [showParking, setShowParking] = useState(true);
   const [showLocationPrompt, setShowLocationPrompt] = useState(false);
@@ -231,7 +233,14 @@ export default function HomePage() {
         userLocation={userLocation} searchPlace={searchPlace}
         liveIncidents={liveIncidents} showLive={showLive}
         parking={parking} showParking={showParking}
+        onCoverageChange={(inside) => setOutsideCoverage(!inside)}
       />
+      {outsideCoverage && !selectedSignal && !selectedIncident && (
+        <p role="status" className="absolute bottom-[9.25rem] left-1/2 -translate-x-1/2 z-20 w-max max-w-[calc(100vw-7.5rem)] rounded-xl bg-asfalto text-white px-3.5 py-2 text-[13px] shadow-lg text-center">
+          <span className="font-bold text-vial">{'Por ahora la app cubre Avellaneda. '}</span>
+          {'Acá no hay datos de semáforos ni reportes.'}
+        </p>
+      )}
       {!selectedSignal && !selectedIncident && (
         <MapLegend open={showLegend} onToggle={() => setShowLegend((v) => !v)} showLive={!!live?.enabled} showParking={showParking && parking.length > 0} />
       )}
