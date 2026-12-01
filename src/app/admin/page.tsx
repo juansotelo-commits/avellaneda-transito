@@ -6,6 +6,7 @@ import { INCIDENT_LABELS, type IncidentDTO, type SignalDTO } from '@/types/traff
 import { AVELLANEDA_CORRIDORS, SAME_CORNER_METERS } from '@/lib/avellaneda-network';
 import { findIntersection, nearestCorridorCode, type GeorefMatch } from '@/lib/georef';
 import { lineLengthMeters, type ParkingDTO } from '@/lib/parking';
+import { BRAND } from '@/lib/brand';
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
@@ -237,7 +238,7 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <form onSubmit={handleLogin} className="bg-white w-full max-w-sm rounded-2xl shadow-xl p-6 space-y-4">
-          <h1 className="text-xl font-black text-slate-900">{'Panel Operativo \u00b7 Avellaneda Tr\u00e1nsito'}</h1>
+          <h1 className="text-xl font-black text-slate-900">{`Panel Operativo \u00b7 ${BRAND.name}`}</h1>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email administrativo" className="w-full border rounded-xl p-3 text-sm" />
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={'Contrase\u00f1a'} className="w-full border rounded-xl p-3 text-sm" />
           {loginError && <p className="text-xs font-bold text-red-600">{loginError}</p>}
@@ -251,7 +252,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-black text-slate-900">{'Centro de Control \u00b7 Avellaneda Tr\u00e1nsito'}</h1>
+        <h1 className="text-2xl font-black text-slate-900">{`Centro de Control \u00b7 ${BRAND.name}`}</h1>
         <Link href="/" className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Ver mapa en vivo</Link>
       </div>
       {stats && (

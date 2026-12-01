@@ -10,6 +10,7 @@ import AddressSearch, { type SearchPlace } from '@/components/AddressSearch';
 import MapLegend from '@/components/MapLegend';
 import InstallPrompt from '@/components/InstallPrompt';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
+import { BRAND } from '@/lib/brand';
 
 
 
@@ -211,7 +212,7 @@ export default function HomePage() {
         <div className="pointer-events-auto bg-white/95 backdrop-blur rounded-2xl shadow-lg p-3 border border-slate-200">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-[10px] font-black tracking-wider uppercase text-slate-500">AVELLANEDA AHORA</p>
+              <p className="text-[10px] font-black tracking-wider uppercase text-slate-500">{`${BRAND.city} ahora`}</p>
               <p className="text-lg font-black text-slate-900">{data ? `${data.avellanedaAhora.emoji} ${data.avellanedaAhora.label}` : 'Cargando...'}</p>
             </div>
             <Link href="/admin" className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Admin</Link>

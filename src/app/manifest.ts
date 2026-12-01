@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
+import { BRAND } from '@/lib/brand';
 
 // Permite instalar la web en el celular: ícono en la pantalla de inicio y pantalla completa.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Avellaneda Tránsito',
-    short_name: 'Tránsito Avellaneda',
-    description: 'Estado del tránsito, semáforos, cortes y accesos a CABA en Avellaneda',
+    name: BRAND.name,
+    short_name: BRAND.shortName,
+    description: BRAND.description,
     lang: 'es-AR',
     start_url: '/',
     scope: '/',

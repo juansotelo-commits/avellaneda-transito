@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { BRAND } from "@/lib/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,10 +14,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Estado del Tránsito",
-  description: "Estado del tránsito y accesos a CABA en tiempo real",
+  title: `${BRAND.name} · ${BRAND.tagline}`,
+  description: BRAND.description,
   // En iPhone, al agregarla a la pantalla de inicio se abre a pantalla completa con este nombre.
-  appleWebApp: { capable: true, title: "Tránsito Avellaneda", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: BRAND.shortName, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
