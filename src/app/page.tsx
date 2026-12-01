@@ -9,6 +9,7 @@ import CabaRouteModal from '@/components/CabaRouteModal';
 import AddressSearch, { type SearchPlace } from '@/components/AddressSearch';
 import MapLegend from '@/components/MapLegend';
 import InstallPrompt from '@/components/InstallPrompt';
+import ShareButton from '@/components/ShareButton';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
 import { BRAND } from '@/lib/brand';
 
@@ -34,6 +35,8 @@ export default function HomePage() {
   const [pickLocationMode, setPickLocationMode] = useState(false);
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [focusCoords, setFocusCoords] = useState<{ lat: number; lng: number } | null>(null);
+  // Link compartido (?s=semáforo o ?r=reporte): se abre su ficha una sola vez, cuando llegan los datos.
+  const deepLinkDone = useRef(false);
   const [selectedSignal, setSelectedSignal] = useState<SignalDTO | null>(null);
   const [selectedIncident, setSelectedIncident] = useState<IncidentDTO | null>(null);
   const [presetSignalForReport, setPresetSignalForReport] = useState<{ id: string; intersection: string } | null>(null);
@@ -135,6 +138,21 @@ export default function HomePage() {
     const timer = setInterval(loadParking, 600000);
     return () => { stopped = true; clearInterval(timer); };
   }, []);
+
+  useEffect(() => {
+    if (!data || deepLinkDone.current) return;
+    deepLinkDone.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const signalId = params.get('s'), reportId = params.get('r');
+    const sig = signalId ? data.signals.find((x) => x.id === signalId) : undefined;
+    const inc = reportId ? data.incidents.find((x) => x.id === reportId) : undefined;
+    // Se aplaza al próximo ciclo para no actualizar el estado dentro del efecto.
+    queueMicrotask(() => {
+      if (sig) { setSelectedSignal(sig); setFocusCoords({ lat: sig.lat, lng: sig.lng }); }
+      else if (inc) { setSelectedIncident(inc); setFocusCoords({ lat: inc.lat, lng: inc.lng }); }
+      if (signalId || reportId) window.history.replaceState(null, '', '/');
+    });
+  }, [data]);
 
   const liveIncidents = live?.enabled ? live.incidents : [];
   const [showLegend, setShowLegend] = useState(false);
@@ -292,7 +310,11 @@ export default function HomePage() {
             <p className="text-xs text-slate-600">{'\u00daltimo reporte: '}{selectedSignal.lastReportedAt ? new Date(selectedSignal.lastReportedAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }) : 'Sin informaci\u00f3n reciente'}</p>
             <p className="text-xs text-slate-600">Cantidad de reportes: {selectedSignal.reportCount}</p>
           </div>
-          <button onClick={() => openReportWithGPS(selectedSignal)} className="w-full py-3 rounded-xl bg-amber-500 text-white font-black text-sm">Reportar problema en este semáforo</button>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <button onClick={() => openReportWithGPS(selectedSignal)} className="py-3 rounded-xl bg-amber-500 text-white font-black text-sm">Reportar problema</button>
+            <ShareButton className="px-4" path={`/?s=${selectedSignal.id}`}
+              text={`\u{1F6A6} Sem\u00e1foro ${selectedSignal.intersection}: ${(SIGNAL_STATUS_TEXT[selectedSignal.status] ?? '').toLowerCase()} \u00b7 ${BRAND.name}`} />
+          </div>
         </div>
       )}
       {selectedIncident && (
@@ -318,6 +340,8 @@ export default function HomePage() {
               {`\u2705 Ya est\u00e1 solucionado (${selectedIncident.resolutions})`}
             </button>
           </div>
+          <ShareButton className="w-full" path={`/?r=${selectedIncident.id}`}
+            text={`\u26A0\uFE0F ${INCIDENT_LABELS[selectedIncident.type]}${selectedIncident.addressLabel ? ` en ${selectedIncident.addressLabel}` : ''} \u00b7 ${BRAND.name}`} />
         </div>
       )}
       <footer className="absolute bottom-4 left-3 right-3 z-20 flex items-center justify-center gap-3 max-w-xl mx-auto">
