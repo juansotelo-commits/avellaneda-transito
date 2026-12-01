@@ -52,7 +52,7 @@ export default function AdminHelpPage() {
     <main className="min-h-dvh bg-white">
       <div className="placa">
         <div className="max-w-3xl mx-auto px-5 py-6 flex items-center gap-3">
-          <LogoMark bare size={44} />
+          <LogoMark size={48} />
           <div className="leading-tight">
             <h1 className="font-sign font-bold text-[32px]">{'Guía de uso del Admin'}</h1>
             <p className="text-[15px] text-white/75">{`${BRAND.name}: lo que hace falta saber para el trabajo de todos los días`}</p>
