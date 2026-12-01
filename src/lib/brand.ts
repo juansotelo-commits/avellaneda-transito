@@ -6,4 +6,6 @@ export const BRAND = {
   city: 'Avellaneda',
   tagline: 'Así está la calle',
   description: 'Estado del tránsito, semáforos, cortes y accesos a CABA en Avellaneda',
+  // Contacto para municipios interesados (página /municipios). Vacío = no se muestra.
+  contactEmail: '',
 };
