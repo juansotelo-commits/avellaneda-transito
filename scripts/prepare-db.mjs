@@ -3,7 +3,8 @@
 //   2. Carga los datos iniciales de Avellaneda si faltan (prisma/seed.ts).
 //
 // - Si no hay DATABASE_URL, no hace nada y el build sigue normalmente.
-// - Si algo falla, avisa en el log pero no frena la publicación de la web.
+// - Si falla la actualización de tablas, frena la publicación (queda la versión anterior).
+//   Si falla la carga de datos iniciales, solo avisa en el log.
 // - prisma db push NO borra datos: si un cambio del esquema implicara perder
 //   datos, se niega y hay que resolverlo a mano.
 // - Para saltear este paso, definir SKIP_DB_PREPARE=1.
@@ -39,6 +40,11 @@ function run(label, args) {
   return true;
 }
 
-if (run('Creando/actualizando tablas', ['prisma', 'db', 'push', '--skip-generate'])) {
-  run('Cargando datos iniciales', ['tsx', 'prisma/seed.ts']);
+// Si las tablas no se pueden actualizar, se frena la publicación: así Vercel deja en línea la
+// versión anterior (que coincide con la base) en vez de publicar código que espera columnas
+// que no existen. El seed, en cambio, sigue siendo no bloqueante.
+if (!run('Creando/actualizando tablas', ['prisma', 'db', 'push', '--skip-generate'])) {
+  log('ERROR: la base no se pudo actualizar. Se cancela la publicación para no romper la web.');
+  process.exit(1);
 }
+run('Cargando datos iniciales', ['tsx', 'prisma/seed.ts']);
