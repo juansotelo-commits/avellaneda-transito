@@ -6,7 +6,7 @@ import { WORK_STATUS_PUBLIC, effectiveWorkStatus } from '@/lib/work-status';
 export async function GET(req: NextRequest) {
   const code = (req.nextUrl.searchParams.get('c') ?? '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
   if (code.length !== 6) return NextResponse.json({ error: 'El número tiene 6 letras y números' }, { status: 400 });
-  const r = await prisma.incidentReport.findUnique({
+  const r = await prisma.incidentReport.findFirst({
     where: { trackingCode: code },
     select: { type: true, addressLabel: true, reportedAt: true, resolvedAt: true, status: true, workStatus: true, assignedArea: true, lastActivityAt: true },
   });

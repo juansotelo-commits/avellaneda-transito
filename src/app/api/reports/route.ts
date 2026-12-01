@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
 
     // Número de seguimiento para el vecino (se reintenta en el caso rarísimo de que se repita).
     let trackingCode = newTrackingCode();
-    for (let i = 0; i < 3 && await prisma.incidentReport.findUnique({ where: { trackingCode }, select: { id: true } }); i++) {
+    for (let i = 0; i < 3 && await prisma.incidentReport.findFirst({ where: { trackingCode }, select: { id: true } }); i++) {
       trackingCode = newTrackingCode();
     }
     const created = await prisma.incidentReport.create({
