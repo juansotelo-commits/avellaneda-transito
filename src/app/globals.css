@@ -12,10 +12,10 @@
   --font-sign: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
 }
 
-/* Paleta de la calle: asfalto, pintura vial amarilla y vereda. Rojo/ámbar/verde quedan solo para estados. */
+/* Paleta de la calle: asfalto (negro, como el ícono), pintura vial amarilla y vereda. Rojo/ámbar/verde quedan solo para estados. */
 @theme {
-  --color-asfalto: #262B30;
-  --color-asfalto-suave: #3A4048;
+  --color-asfalto: #111214;
+  --color-asfalto-suave: #3A3D42;
   --color-vial: #F2C230;
   --color-vial-oscuro: #C99A0E;
   --color-vereda: #E6E8EA;
@@ -101,7 +101,7 @@ body {
 
 /* Cinta de aviso: franjas como las de obra, para "Mi zona". */
 .cinta-aviso {
-  background-image: repeating-linear-gradient(-45deg, #262B30 0 10px, #F2C230 10px 20px);
+  background-image: repeating-linear-gradient(-45deg, #111214 0 10px, #F2C230 10px 20px);
 }
 
 /* Fichas que suben desde abajo: una sola animación, al abrir. */

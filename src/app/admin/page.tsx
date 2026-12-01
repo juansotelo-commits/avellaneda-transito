@@ -264,6 +264,7 @@ export default function AdminPage() {
           {loginError && <p className="text-xs font-bold text-red-600">{loginError}</p>}
           <button className="w-full py-3 rounded-xl bg-asfalto text-white font-bold">Ingresar</button>
           <Link href="/" className="block text-center text-[14px] text-asfalto font-semibold underline underline-offset-4">{'\u2190 Volver al mapa'}</Link>
+          <Link href="/admin/ayuda" className="block text-center text-[14px] text-asfalto-suave underline underline-offset-4">{'Guía de uso del Admin'}</Link>
         </form>
       </div>
     );

@@ -28,6 +28,7 @@ export default function AccountBar({ me, onLoggedOut }: { me: Me; onLoggedOut: (
           {` · ${me.role === 'ADMIN' ? 'Administrador' : `Área ${me.area ?? ''}`} · ${me.email}`}
         </p>
         <div className="flex gap-2">
+          <a href="/admin/ayuda" className="px-3 py-1.5 rounded-lg bg-vereda text-asfalto text-xs font-bold">{'Guía de uso'}</a>
           {!me.isMain && (
             <button onClick={() => setShowPw((v) => !v)} className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">{'Cambiar contraseña'}</button>
           )}

@@ -15,7 +15,7 @@ interface Stats {
 }
 
 const PERIODS = [7, 30, 90, 365];
-const BAR = '#262B30';
+const BAR = '#111214';
 
 function duration(h: number | null) {
   if (h === null) return '—';
