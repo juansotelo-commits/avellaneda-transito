@@ -262,7 +262,7 @@ export default function AdminPage() {
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={'Contrase\u00f1a'} className="w-full border rounded-xl p-3 text-sm" />
           {loginError && <p className="text-xs font-bold text-red-600">{loginError}</p>}
           <button className="w-full py-3 rounded-xl bg-asfalto text-white font-bold">Ingresar</button>
-          <Link href="/" className="block text-center text-xs text-blue-600 font-bold">{'\u2190 Volver al mapa'}</Link>
+          <Link href="/" className="block text-center text-[14px] text-asfalto font-semibold underline underline-offset-4">{'\u2190 Volver al mapa'}</Link>
         </form>
       </div>
     );

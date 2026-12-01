@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: `Privacidad · ${BRAND.name}` };
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="font-black text-slate-900">{title}</h2>
+      <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{title}</h2>
       <div className="text-sm text-slate-700 leading-relaxed space-y-2">{children}</div>
     </section>
   );
@@ -17,10 +17,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 // del servicio (y el Municipio, si la adopta) antes de darlo por definitivo.
 export default function PrivacidadPage() {
   return (
-    <main className="min-h-dvh bg-slate-50">
+    <main className="min-h-dvh bg-white">
       <div className="max-w-2xl mx-auto p-5 sm:p-8 space-y-6">
-        <Link href="/" className="text-sm font-bold text-blue-700">{'← Volver al mapa'}</Link>
-        <h1 className="text-2xl font-black text-slate-900">{`Privacidad en ${BRAND.name}`}</h1>
+        <Link href="/" className="text-[15px] font-semibold text-asfalto underline underline-offset-4">{"← Volver al mapa"}</Link>
+        <h1 className="font-sign font-bold text-[34px] leading-tight text-asfalto">{`Privacidad en ${BRAND.name}`}</h1>
         <p className="text-sm text-slate-700">
           {'Esta app muestra cómo está el tránsito y recibe reportes de vecinos. Acá te contamos, sin vueltas, qué datos usa y para qué.'}
         </p>

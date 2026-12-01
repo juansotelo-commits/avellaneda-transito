@@ -83,6 +83,11 @@ body {
   font-family: var(--font-barlow), system-ui, sans-serif;
 }
 
+/* Bordes sin color definido: gris vereda (en Tailwind 4 el valor por defecto es el color del texto). */
+@layer base {
+  *, ::before, ::after, ::backdrop { border-color: var(--color-vereda); }
+}
+
 /* Foco visible con teclado en toda la app. */
 :focus-visible { outline: 3px solid #F2C230; outline-offset: 2px; }
 
