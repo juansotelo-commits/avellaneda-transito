@@ -391,6 +391,10 @@ export default function AdminPage() {
             ))}
           </div>
         )}
+        <p className="text-[11px] text-slate-500">
+          {'Link de datos para Waze for Cities (los cortes y los sem\u00e1foros que marques con falla): '}
+          <a href="/api/waze" target="_blank" rel="noopener" className="font-mono underline">{'/api/waze'}</a>
+        </p>
         <h2 className="font-black text-slate-900">{`Cortes publicados por el Municipio (${incidents.filter((i) => i.sourceType === 'ADMIN').length})`}</h2>
         <div className="space-y-2">
           {incidents.filter((i) => i.sourceType === 'ADMIN').map((inc) => (
