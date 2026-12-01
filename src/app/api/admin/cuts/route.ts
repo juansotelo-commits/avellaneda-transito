@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminSession } from '@/lib/auth';
+import { isAdminRole, verifyAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
 
@@ -9,6 +9,7 @@ const OLD_DEFAULT_CUT_POSITION = { lat: -34.6625, lng: -58.3678 };
 export async function POST(req: NextRequest) {
   const session = await verifyAdminSession();
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  if (!isAdminRole(session)) return NextResponse.json({ error: 'Necesitás permisos de administrador' }, { status: 403 });
 
   const { corridorCode, lat, lng, description, addressLabel, startsAt, endsAt } = await req.json();
   const text = typeof description === 'string' ? description.trim().slice(0, 400) : '';

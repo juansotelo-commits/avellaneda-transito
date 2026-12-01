@@ -14,7 +14,8 @@ export async function GET(req: NextRequest) {
 
   const view = req.nextUrl.searchParams.get('view') ?? 'abiertos';
   const rows = await prisma.incidentReport.findMany({
-    where: { sourceType: { not: 'ADMIN' } },
+    // Un empleado de área ve los reclamos de su área y los que todavía no tienen área.
+    where: { sourceType: { not: 'ADMIN' }, ...(session.role === 'AREA' ? { OR: [{ assignedArea: session.area }, { assignedArea: null }] } : {}) },
     orderBy: { reportedAt: 'desc' },
     take: 400,
     select: {
@@ -43,6 +44,9 @@ export async function PATCH(req: NextRequest) {
   const id = typeof body.id === 'string' ? body.id : '';
   const prev = id ? await prisma.incidentReport.findUnique({ where: { id } }) : null;
   if (!prev) return NextResponse.json({ error: 'No encontrado' }, { status: 404 });
+  if (session.role === 'AREA' && prev.assignedArea && prev.assignedArea !== session.area) {
+    return NextResponse.json({ error: 'Ese reclamo es de otra área' }, { status: 403 });
+  }
 
   const data: Record<string, unknown> = { lastActivityAt: new Date() };
   const prevWs = effectiveWorkStatus(prev);
@@ -59,6 +63,10 @@ export async function PATCH(req: NextRequest) {
   if (body.assignedArea !== undefined) {
     const area = body.assignedArea === null || body.assignedArea === '' ? null : String(body.assignedArea);
     if (area !== null && !(AREAS as readonly string[]).includes(area)) return NextResponse.json({ error: 'Área inválida' }, { status: 400 });
+    // Un empleado de área solo puede tomar el reclamo para su área o devolverlo sin asignar.
+    if (session.role === 'AREA' && area !== null && area !== session.area) {
+      return NextResponse.json({ error: 'Solo podés asignar reclamos a tu área' }, { status: 403 });
+    }
     data.assignedArea = area;
     // Asignar un reclamo nuevo lo pasa a "Asignado".
     if (area && prevWs === 'NUEVO' && body.workStatus === undefined) { nextWs = 'ASIGNADO'; data.workStatus = 'ASIGNADO'; }
@@ -70,7 +78,7 @@ export async function PATCH(req: NextRequest) {
     await prisma.statusHistory.create({
       data: {
         entityType: 'INCIDENT_WORK', entityId: id, previousStatus: prevWs, newStatus: nextWs,
-        reason: `${WORK_STATUS_LABEL[nextWs]} (${session.email})`, sourceType: 'ADMIN',
+        reason: `${WORK_STATUS_LABEL[nextWs]} · ${session.name} (${session.email})`, sourceType: 'ADMIN',
       },
     });
     // Un semáforo reparado vuelve a figurar como funcionando.
@@ -78,6 +86,6 @@ export async function PATCH(req: NextRequest) {
       await prisma.trafficSignal.update({ where: { id: prev.signalId }, data: { status: 'FUNCIONANDO', lastReportedAt: new Date() } });
     }
   }
-  if (note) await prisma.reportNote.create({ data: { reportId: id, text: note, author: session.email } });
+  if (note) await prisma.reportNote.create({ data: { reportId: id, text: note, author: session.name === 'Administrador principal' ? session.email : `${session.name} (${session.email})` } });
   return NextResponse.json({ ok: true, workStatus: effectiveWorkStatus(updated) });
 }

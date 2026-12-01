@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminSession } from '@/lib/auth';
+import { isAdminRole, verifyAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { DEFAULT_SIGNAL_POSITION, SAME_CORNER_METERS } from '@/lib/avellaneda-network';
 
 export async function POST(req: NextRequest) {
   const session = await verifyAdminSession();
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  if (!isAdminRole(session)) return NextResponse.json({ error: 'Necesitás permisos de administrador' }, { status: 403 });
 
   const { intersection, corridorCode, lat, lng, status, force } = await req.json();
   const name = typeof intersection === 'string' ? intersection.trim() : '';
@@ -62,7 +63,7 @@ export async function PATCH(req: NextRequest) {
   await prisma.statusHistory.create({
     data: {
       entityType: 'SIGNAL', entityId: id, previousStatus: prev.status,
-      newStatus: status, reason: `Actualizado por admin (${session.email})`, sourceType: 'ADMIN',
+      newStatus: status, reason: `Actualizado por ${session.name} (${session.email})`, sourceType: 'ADMIN',
     },
   });
   return NextResponse.json({ signal });

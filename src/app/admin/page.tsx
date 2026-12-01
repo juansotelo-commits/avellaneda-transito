@@ -9,6 +9,8 @@ import { lineLengthMeters, type ParkingDTO } from '@/lib/parking';
 import { BRAND } from '@/lib/brand';
 import Inbox from '@/components/admin/Inbox';
 import Dashboard from '@/components/admin/Dashboard';
+import Users from '@/components/admin/Users';
+import AccountBar, { type Me } from '@/components/admin/AccountBar';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -16,6 +18,8 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleString('es-AR', {
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
+  // Quién está conectado: el administrador ve todo; un empleado de área, solo lo suyo.
+  const [me, setMe] = useState<Me | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -67,8 +71,10 @@ export default function AdminPage() {
 
   const loadData = useCallback(async () => {
     const [ovRes, stRes] = await Promise.all([fetch('/api/overview'), fetch('/api/admin/cuts')]);
-    if (stRes.status === 401) { setAuthed(false); return; }
+    if (stRes.status === 401) { setAuthed(false); setMe(null); return; }
     setAuthed(true);
+    const meRes = await fetch('/api/admin/me', { cache: 'no-store' });
+    if (meRes.ok) setMe(await meRes.json());
     if (ovRes.ok) { const ov = await ovRes.json(); setIncidents(ov.incidents); setSignals(ov.signals); }
     if (stRes.ok) { const st = await stRes.json(); setStats(st.stats); setUpcoming(st.upcoming ?? []); }
     // Con un parámetro distinto cada vez, para no recibir la copia guardada en la CDN.
@@ -264,11 +270,14 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-black text-slate-900">{`Centro de Control \u00b7 ${BRAND.name}`}</h1>
         <Link href="/" className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Ver mapa en vivo</Link>
       </div>
+      {me && <AccountBar me={me} onLoggedOut={() => { setAuthed(false); setMe(null); }} />}
       <Dashboard />
+      <Inbox onChanged={loadData} myArea={me?.role === 'AREA' ? me.area : null} canDelete={me?.role === 'ADMIN'} />
+      {me?.role === 'ADMIN' && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <form onSubmit={createCut} className="bg-white p-4 rounded-2xl border space-y-3">
           <h2 className="font-black text-slate-900">Cargar corte manual</h2>
@@ -373,7 +382,8 @@ export default function AdminPage() {
           </button>
         </form>
       </div>
-      <Inbox onChanged={loadData} />
+      )}
+      {me?.role === 'ADMIN' && (
       <section className="bg-white p-4 rounded-2xl border space-y-3">
         {upcoming.length > 0 && (
           <div className="space-y-2 pb-3 border-b">
@@ -412,6 +422,7 @@ export default function AdminPage() {
           ))}
         </div>
       </section>
+      )}
       <section className="bg-white p-4 rounded-2xl border space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-black text-slate-900">{'Sem\u00e1foros'} ({signals.length})</h2>
@@ -446,6 +457,7 @@ export default function AdminPage() {
         </div>
         {visibleSignals.length > 120 && <p className="text-xs text-slate-500">{`Hay ${visibleSignals.length - 120} m\u00e1s: busc\u00e1 por calle para encontrarlos.`}</p>}
       </section>
+      {me?.role === 'ADMIN' && (
       <section className="bg-white p-4 rounded-2xl border space-y-3">
         <h2 className="font-black text-slate-900">{`\u{1F6AB} Prohibido estacionar (${parking.length} tramos)`}</h2>
         <form onSubmit={createParking} className="space-y-2">
@@ -492,6 +504,8 @@ export default function AdminPage() {
           </div>
         )}
       </section>
+      )}
+      {me?.role === 'ADMIN' && <Users me={me} />}
     </div>
   );
 }

@@ -36,7 +36,9 @@ function ago(iso: string) {
   return `hace ${Math.round(h / 24)} días`;
 }
 
-export default function Inbox({ onChanged }: { onChanged?: () => void }) {
+export default function Inbox({ onChanged, myArea = null, canDelete = true }: { onChanged?: () => void; myArea?: string | null; canDelete?: boolean }) {
+  // Un empleado de área solo puede asignar a su área (o dejar sin asignar).
+  const areaOptions: readonly string[] = myArea ? [myArea] : AREAS;
   const [view, setView] = useState<(typeof VIEWS)[number]['key']>('abiertos');
   const [area, setArea] = useState('');
   const [items, setItems] = useState<InboxItem[]>([]);
@@ -93,11 +95,11 @@ export default function Inbox({ onChanged }: { onChanged?: () => void }) {
             {v.label}
           </button>
         ))}
-        <select value={area} onChange={(e) => setArea(e.target.value)} className="border rounded-lg px-2 py-1.5 text-xs font-bold">
+        {!myArea && <select value={area} onChange={(e) => setArea(e.target.value)} className="border rounded-lg px-2 py-1.5 text-xs font-bold">
           <option value="">Todas las áreas</option>
           <option value="__none">Sin asignar</option>
           {AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
+        </select>}
       </div>
 
       {loading && <p className="text-xs text-slate-500">Cargando…</p>}
@@ -147,7 +149,7 @@ export default function Inbox({ onChanged }: { onChanged?: () => void }) {
                       <select disabled={busy} value={r.assignedArea ?? ''} onChange={(e) => void patch(r.id, { assignedArea: e.target.value || null })}
                         className="mt-1 w-full border rounded-lg p-2 text-sm font-bold text-slate-900">
                         <option value="">Sin asignar</option>
-                        {AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
+                        {areaOptions.map((a) => <option key={a} value={a}>{a}</option>)}
                       </select>
                     </label>
                   </div>
@@ -170,7 +172,9 @@ export default function Inbox({ onChanged }: { onChanged?: () => void }) {
                     {r.status === 'ACTIVO' && (
                       <button onClick={() => void confirmOnMap(r.id)} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Confirmar en el mapa</button>
                     )}
-                    <button onClick={() => void remove(r.id)} className="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Eliminar falso</button>
+                    {canDelete && (
+                      <button onClick={() => void remove(r.id)} className="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Eliminar falso</button>
+                    )}
                   </div>
                 </div>
               )}

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminSession } from '@/lib/auth';
+import { isAdminRole, verifyAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { parseParkingCoordinates, toParkingDTO } from '@/lib/parking';
 
@@ -8,6 +8,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 export async function POST(req: NextRequest) {
   const session = await verifyAdminSession();
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  if (!isAdminRole(session)) return NextResponse.json({ error: 'Necesitás permisos de administrador' }, { status: 403 });
 
   const body = await req.json().catch(() => ({}));
   const street = text(body.street, 120);
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const session = await verifyAdminSession();
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  if (!isAdminRole(session)) return NextResponse.json({ error: 'Necesitás permisos de administrador' }, { status: 403 });
   const id = req.nextUrl.searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'Falta el id' }, { status: 400 });
   const row = await prisma.parkingRestriction.findUnique({ where: { id } });

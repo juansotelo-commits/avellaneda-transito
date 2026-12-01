@@ -181,3 +181,18 @@ model ReportPhoto {
 
   @@index([reportId])
 }
+
+// Cuentas de empleados del Municipio para el Admin. La cuenta definida en las variables de
+// Vercel (ADMIN_EMAIL / ADMIN_PASSWORD) es el administrador principal y no vive en esta tabla.
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("AREA") // ADMIN: todo. AREA: bandeja de su área, semáforos y tablero.
+  area         String?
+  active       Boolean   @default(true)
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+}
