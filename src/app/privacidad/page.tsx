@@ -4,15 +4,18 @@ import { BRAND } from '@/lib/brand';
 
 export const metadata: Metadata = { title: `Privacidad · ${BRAND.name}` };
 
-// Texto en lenguaje simple sobre qué datos usa la app. Debe revisarlo quien sea responsable
-// del servicio (y el Municipio, si la adopta) antes de darlo por definitivo.
-export default function PrivacidadPage() {
-  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
     <section className="space-y-2">
       <h2 className="font-black text-slate-900">{title}</h2>
       <div className="text-sm text-slate-700 leading-relaxed space-y-2">{children}</div>
     </section>
   );
+}
+
+// Texto en lenguaje simple sobre qué datos usa la app. Debe revisarlo quien sea responsable
+// del servicio (y el Municipio, si la adopta) antes de darlo por definitivo.
+export default function PrivacidadPage() {
   return (
     <main className="min-h-dvh bg-slate-50">
       <div className="max-w-2xl mx-auto p-5 sm:p-8 space-y-6">

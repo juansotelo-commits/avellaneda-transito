@@ -82,7 +82,7 @@ export default function AdminPage() {
     if (pkRes.ok) { const pk = await pkRes.json(); setParking(pk.parking ?? []); }
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => { queueMicrotask(() => { void loadData(); }); }, [loadData]);
 
   // Sin tildes ni mayúsculas, y cada palabra tiene que aparecer en el nombre de la esquina.
   const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

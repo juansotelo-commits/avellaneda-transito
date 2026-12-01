@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { refreshIncidentReliability } from '@/lib/reliability';
+import { toIncidentDTO } from '@/lib/incident-dto';
 import { getLiveTraffic } from '@/lib/live-traffic';
 import { computeAvellanedaAhora } from '@/lib/avellaneda-status';
 import type { CorridorDTO, IncidentDTO, SignalDTO, TrafficLevel } from '@/types/traffic';
@@ -44,17 +44,7 @@ export async function GET() {
     ]);
 
     const incidents: IncidentDTO[] = incidentsRaw
-      .map((inc) => ({
-        id: inc.id, corridorCode: inc.corridorCode, signalId: inc.signalId,
-        type: inc.type as IncidentDTO['type'], severity: inc.severity,
-        description: inc.description, photoUrl: inc.photoUrl, lat: inc.lat, lng: inc.lng,
-        addressLabel: inc.addressLabel, status: inc.status, sourceType: inc.sourceType,
-        confirmations: inc.confirmations, resolutions: inc.resolutions,
-        reliability: refreshIncidentReliability(inc).reliability,
-        reportedAt: inc.reportedAt.toISOString(),
-        lastActivityAt: inc.lastActivityAt.toISOString(),
-        startsAt: inc.startsAt?.toISOString() ?? null, endsAt: inc.endsAt?.toISOString() ?? null,
-      }))
+      .map(toIncidentDTO)
       .filter((i) => i.reliability >= 0.2);
 
     const signals: SignalDTO[] = signalsRaw.map((s) => ({

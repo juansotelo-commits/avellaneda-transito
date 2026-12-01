@@ -11,9 +11,12 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
 
   useEffect(() => {
     if (!open) return;
-    setLoading(true);
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) setLoading(true); });
     fetch(`/api/routes/caba?origin=${origin}&destination=${destination}`)
-      .then((r) => r.json()).then(setResult).finally(() => setLoading(false));
+      .then((r) => r.json()).then((d) => { if (!cancelled) setResult(d); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [open, origin, destination]);
 
   if (!open) return null;

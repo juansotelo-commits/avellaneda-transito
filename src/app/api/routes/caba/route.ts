@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { analyzeRoutesToCaba } from '@/lib/caba-router';
-import { refreshIncidentReliability } from '@/lib/reliability';
+import { toIncidentDTO } from '@/lib/incident-dto';
 import type { IncidentDTO, SignalDTO } from '@/types/traffic';
 
 
@@ -15,11 +15,7 @@ export async function GET(req: NextRequest) {
   const signalsRaw = await prisma.trafficSignal.findMany();
 
   const incidents: IncidentDTO[] = incidentsRaw
-    .map((inc) => ({
-      ...inc, type: inc.type as IncidentDTO['type'],
-      reliability: refreshIncidentReliability(inc).reliability,
-      reportedAt: inc.reportedAt.toISOString(), lastActivityAt: inc.lastActivityAt.toISOString(),
-    }))
+    .map(toIncidentDTO)
     .filter((i) => i.reliability >= 0.2);
 
   const signals: SignalDTO[] = signalsRaw.map((s) => ({

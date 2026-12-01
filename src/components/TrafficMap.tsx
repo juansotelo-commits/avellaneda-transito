@@ -3,7 +3,9 @@
 import { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-if (typeof window !== 'undefined' && (maplibregl as any).setWorkerUrl) { (maplibregl as any).setWorkerUrl('/maplibre-gl-worker.mjs'); }
+// El worker del mapa se sirve desde /public (así funciona con Turbopack).
+const withWorker = maplibregl as unknown as { setWorkerUrl?: (url: string) => void };
+if (typeof window !== 'undefined' && withWorker.setWorkerUrl) withWorker.setWorkerUrl('/maplibre-gl-worker.mjs');
 import { INCIDENT_LABELS, LIVE_KIND_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveIncidentDTO, type SignalDTO } from '@/types/traffic';
 import { AVELLANEDA_CENTER } from '@/lib/avellaneda-network';
 import { PARKING_COLOR, type ParkingDTO } from '@/lib/parking';
@@ -372,12 +374,13 @@ export default function TrafficMap({
     if (!map) return;
     if (pickMarkerRef.current) { pickMarkerRef.current.remove(); pickMarkerRef.current = null; }
     if (pickLocationMode && pickedCoords) {
-      pickMarkerRef.current = new maplibregl.Marker({ color: '#2563eb', draggable: true })
-        .setLngLat([pickedCoords.lng, pickedCoords.lat])
-        .on('dragend', () => {
-          const pos = pickMarkerRef.current?.getLngLat();
-          if (pos) onPickLocation({ lat: pos.lat, lng: pos.lng });
-        }).addTo(map);
+      const marker = new maplibregl.Marker({ color: '#2563eb', draggable: true }).setLngLat([pickedCoords.lng, pickedCoords.lat]);
+      // En esta versión de MapLibre, .on() devuelve una suscripción (no el marcador): por eso va por separado.
+      marker.on('dragend', () => {
+        const pos = marker.getLngLat();
+        onPickLocation({ lat: pos.lat, lng: pos.lng });
+      });
+      pickMarkerRef.current = marker.addTo(map);
     }
   }, [pickLocationMode, pickedCoords, onPickLocation]);
 

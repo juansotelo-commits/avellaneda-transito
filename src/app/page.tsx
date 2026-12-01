@@ -107,7 +107,7 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    loadOverview();
+    queueMicrotask(() => { void loadOverview(); });
     const timer = setInterval(loadOverview, 30000);
     return () => clearInterval(timer);
   }, [loadOverview]);
