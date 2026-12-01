@@ -3,6 +3,8 @@ import { liveIncidentInCoverage } from '@/lib/coverage';
 import { liveOnAvenue } from '@/lib/on-avenue';
 
 const CITIZEN_CUT_TYPES = new Set(['CALLE_CORTADA', 'AVENIDA_CORTADA']);
+export const BIG_JAM_MINUTES = 8;
+export const BIG_JAM_METERS = 1000;
 
 export interface AvellanedaAhora {
   status: OverallStatus; label: string; emoji: string; summary: string;
@@ -30,9 +32,16 @@ export function computeAvellanedaAhora(
   const avenueCuts = local.filter((i) => i.kind === 'CORTE' && liveOnAvenue(i)).length
     + citizenIncidents.filter((i) => i.type === 'AVENIDA_CORTADA').length;
   const liveJams = local.filter((i) => i.kind === 'EMBOTELLAMIENTO').length;
-  const liveSevere = local.filter((i) => (i.kind === 'EMBOTELLAMIENTO' && i.severity === 3) || i.kind === 'ACCIDENTE').length;
+  // TomTom marca como "grave" cualquier tramo lento, aunque sean 3 minutos en 200 m (la hora pico normal).
+  // Cuentan como serios los accidentes y los embotellamientos largos o con mucha demora.
+  const severeJams = local.filter((i) => i.kind === 'EMBOTELLAMIENTO' && i.severity === 3);
+  const bigJams = severeJams.filter((i) => (i.delayMinutes ?? 0) >= BIG_JAM_MINUTES || (i.lengthMeters ?? 0) >= BIG_JAM_METERS).length;
+  const avenueJams = local.filter((i) => i.kind === 'EMBOTELLAMIENTO' && liveOnAvenue(i)).length;
+  const accidents = local.filter((i) => i.kind === 'ACCIDENTE').length;
+  const serious = bigJams + accidents;
+  const liveSevere = severeJams.length + accidents;
   const liveWorks = local.filter((i) => i.kind === 'OBRA' || i.kind === 'CARRIL_CERRADO').length;
-  const liveOther = local.length - liveCuts - liveJams - liveWorks;
+  const liveOther = local.length - liveCuts - liveJams - liveWorks - accidents;
 
   const totalCuts = citizenCuts + liveCuts;
   const problems = citizenIncidents.length + local.length;
@@ -42,13 +51,14 @@ export function computeAvellanedaAhora(
   let emoji: string;
   if (problems === 0) { status = 'NORMAL'; label = 'Circulación normal'; emoji = '\u{1F7E2}'; }
   // La zona cubre tres partidos: los umbrales miran sobre todo las avenidas, no las calles chicas.
-  else if (avenueCuts >= 3 || liveSevere >= 8 || criticalCorridors >= 3) { status = 'CRITICO'; label = 'Tránsito crítico'; emoji = '\u{1F534}'; }
-  else if (avenueCuts >= 1 || liveSevere >= 3 || citizenCuts > 0 || criticalCorridors > 0 || totalCuts >= 12) { status = 'COMPLICADO'; label = 'Tránsito complicado'; emoji = '\u{1F7E0}'; }
+  else if (avenueCuts >= 3 || serious >= 5 || criticalCorridors >= 3) { status = 'CRITICO'; label = 'Tránsito crítico'; emoji = '\u{1F534}'; }
+  else if (avenueCuts >= 1 || serious >= 2 || avenueJams >= 5 || citizenCuts > 0 || criticalCorridors > 0 || totalCuts >= 12) { status = 'COMPLICADO'; label = 'Tránsito complicado'; emoji = '\u{1F7E0}'; }
   else { status = 'MODERADO'; label = 'Tránsito con demoras'; emoji = '\u{1F7E1}'; }
 
   const parts = [
     totalCuts > 0 ? `${plural(totalCuts, 'corte', 'cortes')}${avenueCuts > 0 ? ` (${avenueCuts} en avenidas)` : ''}` : null,
-    liveJams > 0 ? plural(liveJams, 'zona con tránsito lento', 'zonas con tránsito lento') : null,
+    liveJams > 0 ? `${plural(liveJams, 'zona con tránsito lento', 'zonas con tránsito lento')}${avenueJams > 0 ? ` (${avenueJams} en avenidas)` : ''}` : null,
+    accidents > 0 ? plural(accidents, 'accidente', 'accidentes') : null,
     liveWorks > 0 ? plural(liveWorks, 'obra', 'obras') : null,
     liveOther > 0 ? plural(liveOther, 'otro incidente', 'otros incidentes') : null,
     citizenIncidents.length > 0 ? plural(citizenIncidents.length, 'reporte de vecinos', 'reportes de vecinos') : null,
