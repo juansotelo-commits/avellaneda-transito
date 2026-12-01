@@ -174,3 +174,49 @@ describe('seguimiento del vecino', () => {
     expect((await seguimiento(new NextRequest('https://app.test/api/seguimiento?c=AB'))).status).toBe(400);
   });
 });
+
+describe('reportes repetidos de distintos vecinos', () => {
+  it('si otro vecino ya reportó lo mismo cerca, ofrece confirmarlo en lugar de duplicar', async () => {
+    const first = await (await postReport(json('/api/reports', report({ type: 'CALLE_CORTADA' }), '10.0.0.1'))).json();
+    const res = await postReport(json('/api/reports', report({ type: 'CALLE_CORTADA', lat: -34.6631 }), '10.0.0.2'));
+    expect(res.status).toBe(409);
+    const body = await res.json();
+    expect(body.duplicate.id).toBe(first.incident.id);
+    expect(body.duplicate.trackingCode).toBe(first.incident.trackingCode);
+    expect(JSON.stringify(body)).not.toContain('reporterIpHash');
+    expect(db.incidentReport.rows).toHaveLength(1);
+  });
+
+  it('si el vecino aclara que es otro problema, se crea igual', async () => {
+    await postReport(json('/api/reports', report({ type: 'CALLE_CORTADA' }), '10.0.0.1'));
+    const res = await postReport(json('/api/reports', report({ type: 'CALLE_CORTADA', notDuplicate: true }), '10.0.0.2'));
+    expect(res.status).toBe(201);
+  });
+
+  it('un problema distinto o lejos no cuenta como repetido', async () => {
+    await postReport(json('/api/reports', report({ type: 'CALLE_CORTADA' }), '10.0.0.1'));
+    expect((await postReport(json('/api/reports', report({ type: 'ANIEGO' }), '10.0.0.2'))).status).toBe(201);
+    expect((await postReport(json('/api/reports', report({ type: 'CALLE_CORTADA', lat: -34.6700 }), '10.0.0.3'))).status).toBe(201);
+  });
+
+  it('cualquier falla del mismo semáforo cuenta como el mismo reclamo', async () => {
+    await db.trafficSignal.create({ data: { id: 'sem1', intersection: 'Mitre y Alsina', lat: -34.6628, lng: -58.3644, municipalityId: 'm1' } });
+    expect((await postReport(json('/api/reports', report({ type: 'SEMAFORO_APAGADO', signalId: 'sem1' }), '10.0.0.1'))).status).toBe(201);
+    const res = await postReport(json('/api/reports', report({ type: 'SEMAFORO_TILDADO', signalId: 'sem1' }), '10.0.0.2'));
+    expect(res.status).toBe(409);
+  });
+
+  it('un reporte viejo ya no cuenta como repetido', async () => {
+    await postReport(json('/api/reports', report({ type: 'ACCIDENTE' }), '10.0.0.1'));
+    db.incidentReport.rows[0].lastActivityAt = new Date(Date.now() - 7 * 3600_000);
+    expect((await postReport(json('/api/reports', report({ type: 'ACCIDENTE' }), '10.0.0.2'))).status).toBe(201);
+  });
+
+  it('confirmar el reporte existente suma una confirmación', async () => {
+    const first = await (await postReport(json('/api/reports', report({ type: 'OBRA' }), '10.0.0.1'))).json();
+    const id = first.incident.id;
+    const res = await postVote(json(`/api/reports/${id}/vote`, { voteType: 'CONFIRM', voterKey: 'vecino-2' }, '10.0.0.2'), { params: Promise.resolve({ id }) });
+    expect(res.status).toBe(200);
+    expect(db.incidentReport.rows[0].confirmations).toBe(2);
+  });
+});

@@ -5,6 +5,7 @@ import { getIncidentSeverity } from '@/lib/reliability';
 import { LIMITS, clientFingerprint, minutesAgo } from '@/lib/rate-limit';
 import { newTrackingCode } from '@/lib/work-status';
 import { parseDataUrl } from '@/lib/photos';
+import { findDuplicate } from '@/lib/duplicates';
 import type { IncidentType, SignalStatus } from '@/types/traffic';
 
 const ReportSchema = z.object({
@@ -21,6 +22,8 @@ const ReportSchema = z.object({
   signalId: z.string().optional(),
   deviceHash: z.string().optional(),
   photoBase64: z.string().optional(),
+  // true = el vecino ya vio el reporte parecido y aclaró que es otro problema.
+  notDuplicate: z.boolean().optional(),
 });
 
 function distM(lat1: number, lng1: number, lat2: number, lng2: number) {
@@ -51,6 +54,32 @@ export async function POST(req: NextRequest) {
     }
     if (recentSameType.some((r) => distM(r.lat, r.lng, data.lat, data.lng) <= LIMITS.sameReportMeters)) {
       return NextResponse.json({ error: 'Ya reportaste este problema hace un rato. Si sigue igual, confirmalo desde el mapa.' }, { status: 409 });
+    }
+
+    // ¿Otro vecino ya reportó este mismo problema? Se ofrece confirmarlo en lugar de duplicarlo.
+    if (!data.notDuplicate) {
+      const candidates = await prisma.incidentReport.findMany({
+        where: {
+          status: { in: ['ACTIVO', 'VERIFICADO'] }, sourceType: { not: 'ADMIN' },
+          lastActivityAt: { gte: minutesAgo(24 * 60) },
+          lat: { gte: data.lat - 0.002, lte: data.lat + 0.002 }, lng: { gte: data.lng - 0.002, lte: data.lng + 0.002 },
+        },
+        select: { id: true, type: true, lat: true, lng: true, signalId: true, reportedAt: true, lastActivityAt: true },
+      });
+      const dup = findDuplicate({ type: data.type, lat: data.lat, lng: data.lng, signalId: data.signalId }, candidates);
+      if (dup) {
+        const full = await prisma.incidentReport.findUnique({
+          where: { id: dup.id }, select: { id: true, type: true, addressLabel: true, reportedAt: true, confirmations: true, trackingCode: true },
+        });
+        return NextResponse.json({
+          error: 'Ya hay un reporte de este problema acá.',
+          // Campos elegidos uno por uno: nunca se envían datos internos del reporte.
+          duplicate: full && {
+            id: full.id, type: full.type, addressLabel: full.addressLabel, confirmations: full.confirmations,
+            trackingCode: full.trackingCode, reportedAt: full.reportedAt.toISOString(),
+          },
+        }, { status: 409 });
+      }
     }
 
     // Foto opcional: se valida acá y se guarda aparte después de crear el reporte.

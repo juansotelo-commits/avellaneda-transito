@@ -63,6 +63,10 @@ export default function ReportModal({
   const [error, setError] = useState<string | null>(null);
   // Número de seguimiento del reporte recién enviado (se muestra la pantalla de confirmación).
   const [sentCode, setSentCode] = useState<string | null>(null);
+  // Reporte parecido que ya existe (otro vecino lo mandó antes): se ofrece confirmarlo.
+  const [duplicate, setDuplicate] = useState<{ id: string; type: IncidentType; addressLabel: string | null; reportedAt: string; confirmations: number; trackingCode: string | null; agoMin: number } | null>(null);
+  // true = se sumó una confirmación a un reporte existente (cambia el texto de la pantalla final).
+  const [confirmedExisting, setConfirmedExisting] = useState(false);
 
   if (!open) return null;
 
@@ -84,21 +88,49 @@ export default function ReportModal({
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const deviceId = () => localStorage.getItem('avellaneda_device_id') || (() => {
+    const id = crypto.randomUUID(); localStorage.setItem('avellaneda_device_id', id); return id;
+  })();
+
+  // Suma la confirmación del vecino al reporte que ya existía.
+  const confirmExisting = async () => {
+    if (!duplicate) return;
+    setLoading(true); setError(null);
+    try {
+      const res = await fetch(`/api/reports/${duplicate.id}/vote`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voteType: 'CONFIRM', voterKey: deviceId() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo sumar tu confirmación. Probá de nuevo.');
+      onSubmitted();
+      if (duplicate.trackingCode) saveMyReport({ code: duplicate.trackingCode, type: duplicate.type, at: new Date().toISOString() });
+      setConfirmedExisting(true);
+      setSentCode(duplicate.trackingCode ?? '');
+      setDuplicate(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo sumar tu confirmación. Probá de nuevo.');
+    } finally { setLoading(false); }
+  };
+
+  const handleSubmit = async (e: React.FormEvent | null, notDuplicate = false) => {
+    e?.preventDefault();
     if (!type) { setError('Elegí qué pasa.'); return; }
     if (!coords) { setError('Falta la ubicación: tocá "Cambiar en el mapa" y marcá el lugar.'); return; }
     setLoading(true);
     setError(null);
     try {
-      const deviceHash = localStorage.getItem('avellaneda_device_id') || (() => {
-        const id = crypto.randomUUID(); localStorage.setItem('avellaneda_device_id', id); return id;
-      })();
+      const deviceHash = deviceId();
       const res = await fetch('/api/reports', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, lat: coords.lat, lng: coords.lng, description, addressLabel, signalId: presetSignal?.id, deviceHash, photoBase64 }),
+        body: JSON.stringify({ type, lat: coords.lat, lng: coords.lng, description, addressLabel, signalId: presetSignal?.id, deviceHash, photoBase64, notDuplicate }),
       });
       const data = await res.json();
+      if (res.status === 409 && data.duplicate) {
+        const agoMin = Math.max(1, Math.round((Date.now() - new Date(data.duplicate.reportedAt).getTime()) / 60000));
+        setDuplicate({ ...data.duplicate, agoMin });
+        return;
+      }
       if (!res.ok) throw new Error(data.error || 'No se pudo enviar el reporte. Probá de nuevo.');
       setDescription(''); setPhotoBase64(null); onSubmitted();
       const code: string | undefined = data.incident?.trackingCode;
@@ -108,21 +140,56 @@ export default function ReportModal({
     } finally { setLoading(false); }
   };
 
-  if (sentCode) {
-    const closeSent = () => { setSentCode(null); onClose(); };
+  if (sentCode !== null) {
+    const closeSent = () => { setSentCode(null); setConfirmedExisting(false); onClose(); };
     return (
       <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div role="dialog" aria-labelledby="sent-title" className="ficha bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
           <div className="placa px-5 py-4">
             <p className="text-white/70 text-sm">{type ? LABEL[type] : 'Reporte'}{addressLabel ? `, ${addressLabel}` : ''}</p>
-            <h2 id="sent-title" className="font-sign font-bold text-[28px] leading-tight">{'Reporte enviado'}</h2>
+            <h2 id="sent-title" className="font-sign font-bold text-[28px] leading-tight">{confirmedExisting ? 'Confirmación sumada' : 'Reporte enviado'}</h2>
           </div>
           <div className="p-5 space-y-4">
-            <p className="text-[15px] text-asfalto">{'Ya está en el mapa. Guardá este número para ver si lo están arreglando:'}</p>
-            <p className="font-sign font-bold text-[44px] leading-none tracking-[0.18em] text-asfalto text-center py-2 rounded-xl bg-vereda/60">{sentCode}</p>
+            <p className="text-[15px] text-asfalto">
+              {confirmedExisting
+                ? 'Gracias: el reclamo ya tiene un vecino más que lo confirma. Con este número podés ver cuándo lo arreglan:'
+                : 'Ya está en el mapa. Guardá este número para ver si lo están arreglando:'}
+            </p>
+            {sentCode && <p className="font-sign font-bold text-[44px] leading-none tracking-[0.18em] text-asfalto text-center py-2 rounded-xl bg-vereda/60">{sentCode}</p>}
             <p className="text-[13px] text-asfalto-suave">{'También queda guardado en este teléfono, en el menú, en "Mis reportes".'}</p>
-            <a href={`/seguimiento?c=${sentCode}`} className="block w-full py-3 rounded-xl bg-asfalto text-white text-center font-bold text-[15px]">{'Ver el estado'}</a>
+            {sentCode && <a href={`/seguimiento?c=${sentCode}`} className="block w-full py-3 rounded-xl bg-asfalto text-white text-center font-bold text-[15px]">{'Ver el estado'}</a>}
             <button onClick={closeSent} className="w-full py-3 rounded-xl bg-vereda text-asfalto font-bold text-[15px]">{'Volver al mapa'}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (duplicate) {
+    const ago = duplicate.agoMin;
+    const agoText = ago < 60 ? `hace ${ago} min` : `hace ${Math.round(ago / 60)} h`;
+    return (
+      <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div role="dialog" aria-labelledby="dup-title" className="ficha bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+          <div className="cinta-aviso h-2" aria-hidden="true" />
+          <div className="p-5 space-y-4">
+            <h2 id="dup-title" className="font-sign font-bold text-[28px] leading-tight text-asfalto">{'Ya lo reportaron'}</h2>
+            <div className="rounded-xl bg-vereda/60 px-4 py-3">
+              <p className="font-bold text-[16px] text-asfalto">{LABEL[duplicate.type] ?? 'Reporte'}{duplicate.addressLabel ? `, ${duplicate.addressLabel}` : ''}</p>
+              <p className="text-[14px] text-asfalto-suave">
+                {`Reportado ${agoText}, ${duplicate.confirmations} ${duplicate.confirmations === 1 ? 'vecino lo confirmó' : 'vecinos lo confirmaron'}.`}
+              </p>
+            </div>
+            <p className="text-[15px] text-asfalto">{'Si es lo mismo que ves vos, confirmalo: así el Municipio sabe que sigue pasando, sin reclamos repetidos.'}</p>
+            {error && <p role="alert" className="text-[14px] font-semibold text-[#b91c1c]">{error}</p>}
+            <button onClick={() => void confirmExisting()} disabled={loading}
+              className="w-full h-14 rounded-2xl bg-vial text-asfalto font-sign font-bold text-[22px] ring-1 ring-vial-oscuro/40 disabled:opacity-40">
+              {loading ? 'Enviando…' : 'Sí, es lo mismo: confirmarlo'}
+            </button>
+            <button onClick={() => { setDuplicate(null); void handleSubmit(null, true); }} disabled={loading}
+              className="w-full py-3 rounded-xl bg-vereda text-asfalto font-bold text-[15px] disabled:opacity-40">
+              {'Es otro problema: enviar igual'}
+            </button>
           </div>
         </div>
       </div>
