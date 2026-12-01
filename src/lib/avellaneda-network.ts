@@ -1,3 +1,4 @@
+import { EXTRA_CORRIDORS } from '@/lib/avellaneda-avenidas';
 export const AVELLANEDA_CENTER = {
   lat: -34.6627,
   lng: -58.3656,
@@ -25,7 +26,7 @@ export interface SignalSeed {
 
 // Trazados tomados de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL),
 // simplificados a una línea central por avenida y recortados a Avellaneda y sus accesos.
-export const AVELLANEDA_CORRIDORS: CorridorSeed[] = [
+const BASE_CORRIDORS: CorridorSeed[] = [
   {
     code: 'PUENTE_PUEYRREDON',
     name: 'Puente Pueyrredón (Acceso CABA)',
@@ -176,6 +177,9 @@ export const AVELLANEDA_CORRIDORS: CorridorSeed[] = [
     centerLng: -58.31982,
   },
 ];
+
+// Todas las avenidas y accesos del mapa: las originales y las sumadas desde OpenStreetMap.
+export const AVELLANEDA_CORRIDORS: CorridorSeed[] = [...BASE_CORRIDORS, ...EXTRA_CORRIDORS];
 
 export const INITIAL_SIGNALS: SignalSeed[] = [
   // Ubicaciones de las esquinas: Georef (datos.gob.ar) y OpenStreetMap.

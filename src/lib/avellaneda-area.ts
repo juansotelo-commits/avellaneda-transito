@@ -4,7 +4,7 @@ import type { LiveIncidentDTO } from '@/types/traffic';
  * Límite aproximado del Partido de Avellaneda [lng, lat].
  * Fuente: OpenStreetMap (relación administrativa "Partido de Avellaneda"), simplificado.
  */
-const AVELLANEDA_BOUNDARY: [number, number][] = [
+export const AVELLANEDA_BOUNDARY: [number, number][] = [
   [-58.4065, -34.6635], [-58.3947, -34.6725], [-58.3971, -34.6746], [-58.3916, -34.6802],
   [-58.3781, -34.6883], [-58.3335, -34.727], [-58.2798, -34.6786], [-58.2988, -34.6681],
   [-58.3054, -34.6721], [-58.2996, -34.6667], [-58.3163, -34.6582], [-58.3305, -34.6462],

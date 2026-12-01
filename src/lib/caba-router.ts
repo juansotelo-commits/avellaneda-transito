@@ -1,32 +1,37 @@
-import type { IncidentDTO, SignalDTO, TrafficLevel } from '@/types/traffic';
+import type { IncidentDTO, LiveIncidentDTO, SignalDTO, TrafficLevel } from '@/types/traffic';
+import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
+
+// "Ir a CABA": elige la mejor ruta mirando, sobre el recorrido real de cada una (avenidas y puente),
+// los reportes de vecinos, los semáforos con falla y el tránsito en vivo de TomTom.
 
 export interface CabaRouteOption {
   id: string; name: string; corridorCodes: string[]; accessBridge: string;
   suitableOrigins: string[]; suitableDestinations: string[];
 }
 
-const CABA_CORRIDORS: CabaRouteOption[] = [
-  { id: 'ruta-mitre-pueyrredon', name: 'Av. Mitre \u2192 Nuevo Puente Pueyrred\u00f3n \u2192 Au. 9 de Julio Sur',
-    corridorCodes: ['av-mitre', 'puente-pueyrredon-nuevo'], accessBridge: 'Nuevo Puente Pueyrred\u00f3n',
+// Los códigos son los de las avenidas y puentes del mapa (AVELLANEDA_CORRIDORS).
+export const CABA_ROUTES: CabaRouteOption[] = [
+  { id: 'ruta-mitre-pueyrredon', name: 'Av. Mitre → Nuevo Puente Pueyrredón → Au. 9 de Julio Sur',
+    corridorCodes: ['AV_MITRE', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
     suitableOrigins: ['avellaneda-centro', 'sarandi', 'villa-dominico', 'wilde', 'crucecita'],
     suitableDestinations: ['centro', 'constitucion', 'norte', 'oeste'] },
-  { id: 'ruta-yrigoyen-pueyrredon', name: 'Av. H. Yrigoyen \u2192 Nuevo Puente Pueyrred\u00f3n',
-    corridorCodes: ['av-yrigoyen', 'puente-pueyrredon-nuevo'], accessBridge: 'Nuevo Puente Pueyrred\u00f3n',
+  { id: 'ruta-yrigoyen-pueyrredon', name: 'Av. H. Yrigoyen → Nuevo Puente Pueyrredón',
+    corridorCodes: ['AV_YRIGOYEN', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
     suitableOrigins: ['pineyro', 'gerli', 'avellaneda-centro'],
     suitableDestinations: ['centro', 'constitucion', 'norte'] },
-  { id: 'ruta-autopista-lp', name: 'Acceso Sudeste / Au. Buenos Aires\u2013La Plata \u2192 Bajada Puerto / 25 de Mayo',
-    corridorCodes: ['acceso-sudeste', 'au-bsas-lp'], accessBridge: 'Autopista Bs. As.\u2013La Plata',
+  { id: 'ruta-autopista-lp', name: 'Acceso Sudeste / Au. Buenos Aires–La Plata → Bajada Puerto / 25 de Mayo',
+    corridorCodes: ['ACCESO_SUDESTE', 'AU_BSAS_LA_PLATA'], accessBridge: 'Autopista Bs. As.–La Plata',
     suitableOrigins: ['wilde', 'villa-dominico', 'sarandi', 'dock-sud'],
     suitableDestinations: ['centro', 'puerto-madero', 'norte', 'oeste'] },
-  { id: 'ruta-dock-sud-nicolas-avellaneda', name: 'Av. Debenedetti / Dock Sud \u2192 Puente Nicol\u00e1s Avellaneda \u2192 La Boca',
-    corridorCodes: ['av-debenedetti', 'puente-nicolas-avellaneda'], accessBridge: 'Puente Nicol\u00e1s Avellaneda',
+  { id: 'ruta-dock-sud-nicolas-avellaneda', name: 'Av. Debenedetti / Dock Sud → Puente Nicolás Avellaneda → La Boca',
+    corridorCodes: ['AV_DEBENEDETTI', 'PUENTE_NICOLAS_AVELLANEDA'], accessBridge: 'Puente Nicolás Avellaneda',
     suitableOrigins: ['dock-sud', 'sarandi', 'avellaneda-centro'],
     suitableDestinations: ['la-boca', 'puerto-madero', 'centro'] },
-  { id: 'ruta-pineyro-victorino', name: 'Av. H. Yrigoyen / Pi\u00f1eyro \u2192 Puente Victorino de la Plaza \u2192 V\u00e9lez Sarsfield',
-    corridorCodes: ['av-yrigoyen', 'cno-ribera', 'puente-victorino-plaza'], accessBridge: 'Puente Victorino de la Plaza (livianos)',
+  { id: 'ruta-pineyro-victorino', name: 'Av. H. Yrigoyen / Piñeyro → Puente Victorino de la Plaza → Vélez Sarsfield',
+    corridorCodes: ['AV_YRIGOYEN', 'AV_RIVADAVIA', 'PUENTE_VICTORINO'], accessBridge: 'Puente Victorino de la Plaza (livianos)',
     suitableOrigins: ['pineyro', 'gerli'], suitableDestinations: ['barracas', 'constitucion', 'oeste'] },
-  { id: 'ruta-viejo-pueyrredon', name: 'Av. Mitre \u2192 Viejo Puente Pueyrred\u00f3n \u2192 Calle Vieytes',
-    corridorCodes: ['av-mitre', 'puente-pueyrredon-viejo'], accessBridge: 'Viejo Puente Pueyrred\u00f3n',
+  { id: 'ruta-viejo-pueyrredon', name: 'Av. Mitre → Viejo Puente Pueyrredón → Calle Vieytes',
+    corridorCodes: ['AV_MITRE', 'PUENTE_PUEYRREDON_VIEJO'], accessBridge: 'Viejo Puente Pueyrredón',
     suitableOrigins: ['avellaneda-centro', 'pineyro', 'crucecita'],
     suitableDestinations: ['barracas', 'la-boca', 'constitucion'] },
 ];
@@ -39,66 +44,122 @@ export interface CabaAnalysisResult {
 
 interface EvaluatedRoute {
   route: CabaRouteOption;
-  routeIncidents: IncidentDTO[];
-  problematicSignals: SignalDTO[];
+  citizen: IncidentDTO[];
+  live: LiveIncidentDTO[];
+  brokenSignals: SignalDTO[];
   hasCut: boolean;
+  delayMinutes: number;
   penalty: number;
   level: TrafficLevel;
 }
 
-function formatRouteStatus(item: EvaluatedRoute): string {
-  if (item.level === 'SIN_DATOS') {
-    return 'Sin datos suficientes (sin reportes recientes; no puede garantizarse circulaci\u00f3n libre)';
+const NEAR_ROUTE_METERS = 60;
+const kx = 91600, ky = 110540; // metros por grado en Avellaneda (longitud, latitud)
+
+/** Distancia en metros de un punto a la línea más cercana de la ruta. */
+function distanceToRoute(lng: number, lat: number, lines: [number, number][][]): number {
+  let best = Infinity;
+  for (const line of lines) {
+    for (let i = 1; i < line.length; i++) {
+      const ax = (line[i - 1][0] - lng) * kx, ay = (line[i - 1][1] - lat) * ky;
+      const dx = (line[i][0] - line[i - 1][0]) * kx, dy = (line[i][1] - line[i - 1][1]) * ky;
+      const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+      best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+    }
   }
-  if (item.level === 'CORTADO') return '\u26AB Corte total reportado';
-  if (item.level === 'CRITICO') return '\u{1F534} Tr\u00e1nsito cr\u00edtico / accidente / detenci\u00f3n';
-  if (item.level === 'INTENSO') return '\u{1F7E0} Tr\u00e1nsito intenso';
-  return '\u{1F7E1} Demoras moderadas';
+  return best;
+}
+
+function liveTouchesRoute(inc: LiveIncidentDTO, lines: [number, number][][]): boolean {
+  const pts = inc.geometry.type === 'Point' ? [inc.geometry.coordinates] : inc.geometry.coordinates;
+  return pts.some(([lng, lat]) => distanceToRoute(lng, lat, lines) <= NEAR_ROUTE_METERS);
+}
+
+function statusLabel(item: EvaluatedRoute, liveEnabled: boolean): string {
+  const delay = item.delayMinutes >= 1 ? ` (${Math.round(item.delayMinutes)} min de demora)` : '';
+  switch (item.level) {
+    case 'CORTADO': return 'Corte total en el recorrido';
+    case 'CRITICO': return `Tránsito parado o accidente${delay}`;
+    case 'INTENSO': return `Tránsito intenso${delay}`;
+    case 'MODERADO': return `Demoras moderadas${delay}`;
+    case 'NORMAL': return liveEnabled ? 'Circulación normal según el tránsito en vivo' : 'Circulación normal';
+    default: return 'Sin datos recientes: no podemos confirmar cómo está';
+  }
 }
 
 export function analyzeRoutesToCaba(params: {
   originZone: string; destinationZone: string; incidents: IncidentDTO[]; signals: SignalDTO[];
+  /** Incidentes en vivo (TomTom). null = no hay datos en vivo disponibles. */
+  liveIncidents?: LiveIncidentDTO[] | null;
 }): CabaAnalysisResult {
   const { originZone, destinationZone, incidents, signals } = params;
+  const liveEnabled = Array.isArray(params.liveIncidents);
+  const live = params.liveIncidents ?? [];
   const active = incidents.filter((i) => i.reliability >= 0.2);
-  const candidates = [...CABA_CORRIDORS].sort((a, b) => {
-    const sA = (a.suitableOrigins.includes(originZone) ? 2 : 0) + (a.suitableDestinations.includes(destinationZone) ? 2 : 0);
-    const sB = (b.suitableOrigins.includes(originZone) ? 2 : 0) + (b.suitableDestinations.includes(destinationZone) ? 2 : 0);
-    return sB - sA;
-  });
+
+  // Primero las rutas que mejor encajan con el origen y el destino elegidos.
+  const fit = (r: CabaRouteOption) => (r.suitableOrigins.includes(originZone) ? 2 : 0) + (r.suitableDestinations.includes(destinationZone) ? 2 : 0);
+  const candidates = [...CABA_ROUTES].sort((a, b) => fit(b) - fit(a));
+
   const evaluated: EvaluatedRoute[] = candidates.map((route) => {
-    const routeIncidents = active.filter((i) => i.corridorCode && route.corridorCodes.includes(i.corridorCode));
-    const problematicSignals = signals.filter(
-      (s) => s.corridorCode && route.corridorCodes.includes(s.corridorCode) && ['APAGADO', 'TILDADO', 'IRREGULAR'].includes(s.status)
-    );
-    const hasCut = routeIncidents.some((i) => i.type === 'AVENIDA_CORTADA' || i.type === 'CALLE_CORTADA');
-    const penalty = routeIncidents.reduce((acc, i) => acc + i.severity * 10 * i.reliability, 0) + problematicSignals.length * 6 + (hasCut ? 100 : 0);
-    let level: TrafficLevel = 'SIN_DATOS';
+    const lines = AVELLANEDA_CORRIDORS.filter((c) => route.corridorCodes.includes(c.code)).map((c) => c.coordinates);
+    const citizen = active.filter((i) =>
+      (i.corridorCode && route.corridorCodes.includes(i.corridorCode)) || distanceToRoute(i.lng, i.lat, lines) <= NEAR_ROUTE_METERS);
+    const routeLive = live.filter((inc) => liveTouchesRoute(inc, lines));
+    const brokenSignals = signals.filter((s) => ['APAGADO', 'TILDADO', 'IRREGULAR'].includes(s.status)
+      && ((s.corridorCode && route.corridorCodes.includes(s.corridorCode)) || distanceToRoute(s.lng, s.lat, lines) <= 30));
+
+    const hasCut = citizen.some((i) => i.type === 'AVENIDA_CORTADA' || i.type === 'CALLE_CORTADA') || routeLive.some((i) => i.kind === 'CORTE');
+    const delayMinutes = routeLive.reduce((n, i) => n + (i.delayMinutes ?? 0), 0);
+    const liveSevere = routeLive.some((i) => i.kind === 'ACCIDENTE' || i.severity >= 3);
+    const liveMedium = routeLive.some((i) => i.severity >= 2) || delayMinutes >= 8;
+    const citizenMaxSev = Math.max(0, ...citizen.map((i) => i.severity));
+
+    let level: TrafficLevel;
     if (hasCut) level = 'CORTADO';
-    else if (routeIncidents.length > 0 || problematicSignals.length > 0) {
-      const maxSev = Math.max(0, ...routeIncidents.map((i) => i.severity));
-      level = maxSev >= 3 ? 'CRITICO' : maxSev >= 2 ? 'INTENSO' : 'MODERADO';
-    }
-    return { route, routeIncidents, problematicSignals, hasCut, penalty, level };
+    else if (liveSevere || citizenMaxSev >= 3) level = 'CRITICO';
+    else if (liveMedium || citizenMaxSev >= 2) level = 'INTENSO';
+    else if (routeLive.length > 0 || citizen.length > 0 || brokenSignals.length > 0) level = 'MODERADO';
+    else level = liveEnabled ? 'NORMAL' : 'SIN_DATOS';
+
+    const penalty = (hasCut ? 100 : 0)
+      + citizen.reduce((acc, i) => acc + i.severity * 10 * i.reliability, 0)
+      + routeLive.reduce((acc, i) => acc + (i.kind === 'ACCIDENTE' ? 30 : i.severity * 8), 0)
+      + delayMinutes * 2
+      + brokenSignals.length * 6;
+    return { route, citizen, live: routeLive, brokenSignals, hasCut, delayMinutes, penalty, level };
   });
+
+  // Gana la de menor penalidad; ante empate, la que mejor encaja con el viaje.
   const primary = evaluated[0];
-  const sortedBest = [...evaluated].sort((a, b) => a.penalty - b.penalty);
-  const recommended = sortedBest[0];
-  const alternative = sortedBest.find((e) => e.route.id !== recommended.route.id) ?? sortedBest[0];
-  const hasAny = active.length > 0 || signals.some((s) => s.status !== 'SIN_INFORMACION');
+  const ranked = [...evaluated].sort((a, b) => a.penalty - b.penalty || fit(b.route) - fit(a.route));
+  const recommended = ranked[0];
+  const alternative = ranked.find((e) => e.route.id !== recommended.route.id) ?? ranked[0];
+
   const warnings: string[] = [];
-  if (primary.route.id !== recommended.route.id && primary.routeIncidents.length > 0) {
-    const first = primary.routeIncidents[0];
-    warnings.push(`\u26A0\uFE0F ${primary.route.name.split('\u2192')[0].trim()} presenta ${primary.hasCut ? 'un corte' : 'complicaciones'} (${first.description || first.type.replace('_', ' ').toLowerCase()}). Se recomienda utilizar una ruta alternativa hacia CABA.`);
+  const primaryProblems = primary.citizen.length + primary.live.length;
+  if (primary.route.id !== recommended.route.id && primaryProblems > 0) {
+    const what = primary.hasCut ? 'un corte' : primary.delayMinutes >= 1 ? `${Math.round(primary.delayMinutes)} min de demora` : 'complicaciones';
+    warnings.push(`${primary.route.accessBridge} tiene ${what}: conviene otra ruta.`);
   }
-  for (const sig of recommended.problematicSignals) warnings.push(`Sem\u00e1foro ${sig.status.toLowerCase()} en ${sig.intersection}.`);
-  let reason = `Corredor m\u00e1s directo desde tu zona hacia ${destinationZone.toUpperCase()}.`;
-  if (primary.route.id !== recommended.route.id) reason = `Se evit\u00f3 ${primary.route.accessBridge} por incidentes activos reportados (${primary.routeIncidents.length}).`;
-  else if (recommended.level === 'SIN_DATOS') reason = 'Corredor principal por distancia. A\u00fan no cuenta con reportes ciudadanos recientes para confirmar fluidez.';
-  else if (recommended.routeIncidents.length > 0) reason = `Presenta ${recommended.routeIncidents.length} incidente(s) activo(s), pero menor penalidad que los dem\u00e1s accesos.`;
+  for (const sig of recommended.brokenSignals) warnings.push(`Semáforo ${sig.status.toLowerCase()} en ${sig.intersection}.`);
+
+  let reason: string;
+  if (primary.route.id !== recommended.route.id) {
+    reason = `Se evitó ${primary.route.accessBridge}: ${statusLabel(primary, liveEnabled).toLowerCase()}.`;
+  } else if (recommended.level === 'NORMAL') {
+    reason = 'Es la más directa desde tu zona y ahora no tiene problemas.';
+  } else if (recommended.level === 'SIN_DATOS') {
+    reason = 'Es la más directa desde tu zona. No hay datos recientes para confirmar cómo está.';
+  } else {
+    reason = 'Tiene algunos problemas, pero menos que las otras opciones.';
+  }
+
   return {
-    recommendedRoute: recommended.route.name, reason, trafficStatusLabel: formatRouteStatus(recommended), trafficLevel: recommended.level,
-    alternativeRoute: alternative.route.name, alternativeStatusLabel: formatRouteStatus(alternative),
-    alertBanner: warnings[0] ?? null, warnings, hasSufficientData: hasAny && recommended.level !== 'SIN_DATOS',
+    recommendedRoute: recommended.route.name, reason,
+    trafficStatusLabel: statusLabel(recommended, liveEnabled), trafficLevel: recommended.level,
+    alternativeRoute: alternative.route.name, alternativeStatusLabel: statusLabel(alternative, liveEnabled),
+    alertBanner: warnings[0] ?? null, warnings,
+    hasSufficientData: recommended.level !== 'SIN_DATOS',
   };
 }

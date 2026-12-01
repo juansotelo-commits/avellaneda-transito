@@ -155,3 +155,39 @@ describe('historial del semáforo', async () => {
     expect(formatDuration(72)).toBe('3 días');
   });
 });
+
+describe('Ir a CABA', async () => {
+  const { analyzeRoutesToCaba, CABA_ROUTES } = await import('@/lib/caba-router');
+  const { AVELLANEDA_CORRIDORS } = await import('@/lib/avellaneda-network');
+  const codes = new Set(AVELLANEDA_CORRIDORS.map((c) => c.code));
+  const mitre = AVELLANEDA_CORRIDORS.find((c) => c.code === 'AV_MITRE')!.coordinates;
+  const midMitre = mitre[Math.floor(mitre.length / 2)];
+  const jam = (over: Record<string, unknown> = {}) => ({
+    id: 'tt1', kind: 'EMBOTELLAMIENTO', severity: 3, description: 'Tránsito detenido', from: null, to: null,
+    delayMinutes: 15, lengthMeters: 800, startTime: null, geometry: { type: 'Point', coordinates: midMitre }, ...over,
+  }) as never;
+
+  it('todas las rutas usan avenidas y puentes que existen en el mapa', () => {
+    for (const r of CABA_ROUTES) for (const c of r.corridorCodes) expect(codes.has(c), `${r.id}: ${c}`).toBe(true);
+  });
+  it('con tránsito en vivo y sin problemas, dice que circula normal', () => {
+    const out = analyzeRoutesToCaba({ originZone: 'avellaneda-centro', destinationZone: 'centro', incidents: [], signals: [], liveIncidents: [] });
+    expect(out.trafficLevel).toBe('NORMAL');
+    expect(out.recommendedRoute).toContain('Mitre');
+  });
+  it('sin datos en vivo ni reportes, avisa que no puede confirmar', () => {
+    const out = analyzeRoutesToCaba({ originZone: 'avellaneda-centro', destinationZone: 'centro', incidents: [], signals: [], liveIncidents: null });
+    expect(out.trafficLevel).toBe('SIN_DATOS');
+  });
+  it('si Mitre tiene tránsito parado en vivo, recomienda otra ruta y lo explica', () => {
+    const out = analyzeRoutesToCaba({ originZone: 'avellaneda-centro', destinationZone: 'centro', incidents: [], signals: [], liveIncidents: [jam()] });
+    expect(out.recommendedRoute).not.toContain('Av. Mitre');
+    expect(out.alertBanner).toContain('15 min de demora');
+  });
+  it('un incidente lejos de la ruta no la afecta', () => {
+    const out = analyzeRoutesToCaba({ originZone: 'avellaneda-centro', destinationZone: 'centro', incidents: [], signals: [],
+      liveIncidents: [jam({ geometry: { type: 'Point', coordinates: [-58.30, -34.71] } })] });
+    expect(out.recommendedRoute).toContain('Mitre');
+    expect(out.trafficLevel).toBe('NORMAL');
+  });
+});

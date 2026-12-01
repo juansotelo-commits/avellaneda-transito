@@ -6,6 +6,8 @@ import { LIMITS, clientFingerprint, minutesAgo } from '@/lib/rate-limit';
 import { newTrackingCode } from '@/lib/work-status';
 import { parseDataUrl } from '@/lib/photos';
 import { findDuplicate } from '@/lib/duplicates';
+import { nearestCorridorCode } from '@/lib/georef';
+import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
 import type { IncidentType, SignalStatus } from '@/types/traffic';
 
 const ReportSchema = z.object({
@@ -85,15 +87,10 @@ export async function POST(req: NextRequest) {
     // Foto opcional: se valida acá y se guarda aparte después de crear el reporte.
     const photo = data.photoBase64 ? parseDataUrl(data.photoBase64) : null;
 
-    let corridorCode = data.corridorCode ?? null;
-    if (!corridorCode) {
-      const corridors = await prisma.roadCorridor.findMany({ where: { municipalityId: muni.id } });
-      let best = 450;
-      for (const c of corridors) {
-        const d = distM(data.lat, data.lng, c.centerLat, c.centerLng);
-        if (d < best) { best = d; corridorCode = c.code; }
-      }
-    }
+    // Avenida del reporte: la más cercana a su línea (no a su centro: las avenidas son largas), a menos de 60 m.
+    const corridorCode = data.corridorCode && AVELLANEDA_CORRIDORS.some((c) => c.code === data.corridorCode)
+      ? data.corridorCode
+      : nearestCorridorCode(data.lat, data.lng, 60);
 
     // Número de seguimiento para el vecino (se reintenta en el caso rarísimo de que se repita).
     let trackingCode = newTrackingCode();
