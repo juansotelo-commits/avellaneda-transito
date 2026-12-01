@@ -75,13 +75,13 @@ export default function MapLegend({ open, onToggle, showLive, showParking = fals
   return (
     <>
       <button onClick={onToggle} aria-label={open ? 'Cerrar referencias' : 'Ver referencias de colores'} aria-expanded={open}
-        className="absolute bottom-24 left-3 z-20 h-12 px-4 rounded-full bg-white shadow-xl border border-slate-200 flex items-center gap-1.5 text-sm font-black text-slate-800">
-        <span aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-slate-700 text-[11px] leading-none flex items-center justify-center">i</span>
+        className="absolute bottom-24 left-3 z-20 h-11 px-3 rounded-xl bg-white shadow-lg border border-vereda flex items-center gap-1.5 text-sm font-bold text-asfalto">
+        <span aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-asfalto text-[11px] leading-none flex items-center justify-center">i</span>
         Referencias
       </button>
       {open && (
         <div ref={panelRef} role="dialog" aria-label="Referencias de colores"
-          className="absolute bottom-40 left-3 z-30 w-72 max-w-[calc(100vw-1.5rem)] max-h-[55vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3"
+          className="absolute bottom-[8.5rem] left-3 z-30 w-72 max-w-[calc(100vw-1.5rem)] max-h-[55vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3"
           style={maxHeight ? { maxHeight } : undefined}>
           <div className="flex items-center justify-between">
             <h3 className="font-black text-sm text-slate-900">Referencias</h3>

@@ -25,8 +25,8 @@ export default function ShareButton({ text, path, className = '' }: { text: stri
 
   return (
     <button type="button" onClick={() => void share()}
-      className={`py-3 rounded-xl bg-slate-100 text-slate-800 font-black text-sm ${className}`}>
-      {copied ? '✓ Link copiado' : '\u{1F4E4} Compartir'}
+      className={`py-3 rounded-xl bg-white border border-vereda text-asfalto font-bold text-[15px] ${className}`}>
+      {copied ? 'Link copiado' : 'Compartir'}
     </button>
   );
 }

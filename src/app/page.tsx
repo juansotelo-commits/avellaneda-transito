@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import TrafficMap from '@/components/TrafficMap';
 import type { ParkingDTO } from '@/lib/parking';
 import ReportModal from '@/components/ReportModal';
@@ -11,6 +10,8 @@ import MapLegend from '@/components/MapLegend';
 import InstallPrompt from '@/components/InstallPrompt';
 import ShareButton from '@/components/ShareButton';
 import MyZone from '@/components/MyZone';
+import AppHeader from '@/components/AppHeader';
+import LayersMenu from '@/components/LayersMenu';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
 import { BRAND } from '@/lib/brand';
 
@@ -22,6 +23,10 @@ interface OverviewResponse {
   avellanedaAhora: { status: OverallStatus; label: string; emoji: string; activeCount: number; cutsCount: number; summary: string };
   corridors: CorridorDTO[]; cabaAccesses: CorridorDTO[]; signals: SignalDTO[]; incidents: IncidentDTO[];
 }
+
+const SIGNAL_STATUS_COLOR: Record<string, string> = {
+  FUNCIONANDO: '#16a34a', APAGADO: '#18181b', TILDADO: '#dc2626', IRREGULAR: '#f97316', SIN_INFORMACION: '#94a3b8',
+};
 
 const SIGNAL_STATUS_TEXT: Record<string, string> = {
   FUNCIONANDO: 'Funcionando', APAGADO: 'Apagado', TILDADO: 'Tildado', IRREGULAR: 'Funciona mal', SIN_INFORMACION: 'Sin reportes',
@@ -202,8 +207,8 @@ export default function HomePage() {
       )}
       {userLocation && !selectedSignal && !selectedIncident && (
         <button onClick={() => setFocusCoords({ ...userLocation })} aria-label={'Centrar el mapa en mi ubicación'}
-          className="absolute bottom-24 right-3 z-20 w-12 h-12 rounded-full bg-white shadow-xl border border-slate-200 flex items-center justify-center text-xl">
-          {'\u{1F4CD}'}
+          className="absolute bottom-[9.25rem] right-3 z-20 w-11 h-11 rounded-xl bg-white shadow-lg border border-vereda flex items-center justify-center text-asfalto">
+          <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
         </button>
       )}
       {showLocationPrompt && (
@@ -211,154 +216,142 @@ export default function HomePage() {
           <div role="dialog" aria-modal="true" aria-labelledby="location-prompt-title"
             className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 space-y-3">
             <p className="text-3xl">{'\u{1F4CD}'}</p>
-            <h2 id="location-prompt-title" className="font-black text-lg text-slate-900">{'¿Querés compartir tu ubicación?'}</h2>
+            <h2 id="location-prompt-title" className="font-sign font-bold text-2xl text-asfalto leading-tight">{'¿Querés compartir tu ubicación?'}</h2>
             <p className="text-sm text-slate-600 leading-snug">
               {'Te mostramos en el mapa dónde estás y el punto se va moviendo con vos. Tu ubicación no se guarda ni se envía a nadie.'}
             </p>
             <div className="grid grid-cols-2 gap-2 pt-1">
-              <button onClick={dismissLocation} className="py-3 rounded-xl bg-slate-100 text-slate-700 font-black text-sm">Ahora no</button>
-              <button onClick={acceptLocation} className="py-3 rounded-xl bg-blue-600 text-white font-black text-sm">Compartir</button>
+              <button onClick={dismissLocation} className="py-3 rounded-xl bg-vereda text-asfalto font-bold text-[15px]">Ahora no</button>
+              <button onClick={acceptLocation} className="py-3 rounded-xl bg-asfalto text-white font-bold text-[15px]">Compartir</button>
             </div>
           </div>
         </div>
       )}
       {locationError && (
-        <div className="absolute top-48 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-96 z-40 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl shadow-lg p-3 flex items-start gap-2">
+        <div className="absolute bottom-24 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-96 z-40 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl shadow-lg p-3 flex items-start gap-2">
           <p className="text-xs font-semibold flex-1">{locationError}</p>
           <button onClick={() => setLocationError(null)} className="font-bold text-amber-700">{'✕'}</button>
         </div>
       )}
       <header className="absolute top-3 left-3 right-14 z-20 flex flex-col gap-2 max-w-md pointer-events-none">
-        <div className="pointer-events-auto bg-white/95 backdrop-blur rounded-2xl shadow-lg p-3 border border-slate-200">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-[10px] font-black tracking-wider uppercase text-slate-500">{`${BRAND.city} ahora`}</p>
-              <p className="text-lg font-black text-slate-900">{data ? `${data.avellanedaAhora.emoji} ${data.avellanedaAhora.label}` : 'Cargando...'}</p>
-            </div>
-            <Link href="/admin" className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Admin</Link>
-          </div>
-          {data && <p className="text-xs text-slate-600 mt-1 leading-snug">{data.avellanedaAhora.summary}</p>}
-          {live?.enabled && live.updatedAt && (
-            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-              {`\u{1F4E1} Con datos en vivo de TomTom · actualizado ${new Date(live.updatedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })}`}
-            </p>
-          )}
-        </div>
-        <div className="pointer-events-auto flex gap-2 flex-wrap">
-          <button onClick={() => setShowSignals((v) => !v)} className={`px-3 py-2 rounded-xl text-xs font-black shadow-md border ${showSignals ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-200'}`}>
-            {`\u{1F6A6} Sem\u00e1foros ${showSignals ? 'ON' : 'OFF'}`}
-          </button>
-          <button onClick={() => setShowAccessDrawer((v) => !v)} className="px-3 py-2 rounded-xl text-xs font-black shadow-md bg-white text-slate-800 border border-slate-200">
-            {`\u{1F309} Accesos a CABA (${data?.cabaAccesses.length ?? 0})`}
-          </button>
-          {parking.length > 0 && (
-            <button onClick={() => setShowParking((v) => !v)} aria-pressed={showParking}
-              className={`px-3 py-2 rounded-xl text-xs font-black shadow-md border ${showParking ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-200'}`}>
-              {`\u{1F6AB} Estacionar ${showParking ? 'ON' : 'OFF'}`}
-            </button>
-          )}
-          {live?.enabled && (
-            <button onClick={() => setShowLive((v) => !v)} aria-pressed={showLive}
-              className={`px-3 py-2 rounded-xl text-xs font-black shadow-md border ${showLive ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-200'}`}>
-              {`\u{1F4E1} En vivo ${showLive ? 'ON' : 'OFF'}`}
-            </button>
-          )}
-        </div>
-        <AddressSearch
-          onSelect={(place) => { setShowAccessDrawer(false); setSearchPlace(place); }}
-          onClear={() => setSearchPlace(null)}
-        />
+        <AppHeader status={data?.avellanedaAhora ?? null} liveUpdatedAt={live?.enabled ? live.updatedAt : null} />
         <MyZone incidents={data?.incidents ?? []} signals={data?.signals ?? []} live={liveIncidents}
-          searchPlace={searchPlace} userLocation={userLocation} onFocus={(c) => setFocusCoords({ lat: c.lat, lng: c.lng })} />
+          searchPlace={searchPlace} userLocation={userLocation} onFocus={(c) => setFocusCoords({ lat: c.lat, lng: c.lng })}
+          search={<AddressSearch onSelect={(place) => { setShowAccessDrawer(false); setSearchPlace(place); }} onClear={() => setSearchPlace(null)} />} />
       </header>
+      {!selectedSignal && !selectedIncident && (
+        <div className="absolute bottom-24 right-3 z-20">
+          <LayersMenu accessesCount={data?.cabaAccesses.length ?? 0} onOpenAccesses={() => setShowAccessDrawer(true)} layers={[
+            { key: 'signals', label: 'Semáforos', detail: 'Estado de cada esquina con semáforo', on: showSignals, toggle: () => setShowSignals((v) => !v), available: true },
+            { key: 'live', label: 'Tránsito en vivo', detail: 'Demoras, cortes y accidentes (TomTom)', on: showLive, toggle: () => setShowLive((v) => !v), available: !!live?.enabled },
+            { key: 'parking', label: 'Prohibido estacionar', detail: 'Tramos marcados en la calle', on: showParking, toggle: () => setShowParking((v) => !v), available: parking.length > 0 },
+          ]} />
+        </div>
+      )}
       {pickLocationMode && (
-        <div className="absolute top-48 left-1/2 -translate-x-1/2 z-30 bg-blue-600 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3">
-          <span className="text-xs font-bold">{'Toc\u00e1 el mapa para mover el pin'}</span>
-          <button onClick={() => { setPickLocationMode(false); setShowReportModal(true); }} className="bg-white text-blue-700 px-3 py-1 rounded-xl text-xs font-black">Confirmar punto</button>
+        <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30 bg-asfalto text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 w-max max-w-[calc(100vw-1.5rem)]">
+          <span className="text-[13px] font-semibold">{'Toc\u00e1 el mapa para mover el pin'}</span>
+          <button onClick={() => { setPickLocationMode(false); setShowReportModal(true); }} className="bg-vial text-asfalto px-3 py-1.5 rounded-xl text-[13px] font-bold">Confirmar punto</button>
         </div>
       )}
       {showAccessDrawer && data && (
-        <aside className="absolute top-48 left-3 right-3 sm:right-auto sm:w-96 max-h-[55vh] overflow-y-auto z-30 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-2">
+        <aside className="ficha absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 max-h-[55vh] overflow-y-auto z-30 bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="font-black text-sm text-slate-900">ACCESOS A CABA</h3>
+            <h3 className="font-sign font-bold text-2xl text-asfalto leading-tight">Accesos a CABA</h3>
             <button onClick={() => setShowAccessDrawer(false)} className="text-slate-500 font-bold">{'\u2715'}</button>
           </div>
           {data.cabaAccesses.map((acc) => {
             const meta = TRAFFIC_COLOR_MAP[acc.status];
             return (
               <button key={acc.id} onClick={() => { setFocusCoords({ lat: acc.centerLat, lng: acc.centerLng }); setShowAccessDrawer(false); }}
-                className="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-between gap-2">
+                className="w-full text-left p-3 rounded-xl border border-vereda hover:bg-vereda/40 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-bold text-slate-900">{acc.name}</p>
                   <p className="text-[11px] text-slate-500">
                     {acc.lastReportAt ? `\u00daltimo reporte: ${new Date(acc.lastReportAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })}` : 'Sin reportes recientes'}
                   </p>
                 </div>
-                <span className="text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 shrink-0">{meta.emoji} {meta.label.split(' ')[0]}</span>
+                <span className="text-[13px] font-bold px-2.5 py-1 rounded-full bg-vereda text-asfalto shrink-0 flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: meta.hex }} />{meta.label}</span>
               </button>
             );
           })}
         </aside>
       )}
       {selectedSignal && (
-        <div className="absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-30 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-2">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-[11px] font-black uppercase text-slate-500">{'Sem\u00e1foro'}</p>
-              <h3 className="font-black text-slate-900">{selectedSignal.intersection}</h3>
+        <section aria-label="Semáforo" className="ficha absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-30 bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px] text-slate-500">{'Sem\u00e1foro'}</p>
+              <h3 className="font-sign font-bold text-2xl text-asfalto leading-tight">{selectedSignal.intersection}</h3>
             </div>
-            <button onClick={() => setSelectedSignal(null)} className="font-bold text-slate-500">{'\u2715'}</button>
+            <button onClick={() => setSelectedSignal(null)} aria-label="Cerrar" className="w-9 h-9 -mr-1 -mt-1 rounded-lg text-slate-500 hover:bg-vereda shrink-0">{'\u2715'}</button>
           </div>
-          <div className="text-sm space-y-1">
-            <p>Estado: <span className="font-black">{SIGNAL_STATUS_TEXT[selectedSignal.status] ?? selectedSignal.status}</span></p>
-            <p className="text-xs text-slate-600">{'\u00daltimo reporte: '}{selectedSignal.lastReportedAt ? new Date(selectedSignal.lastReportedAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }) : 'Sin informaci\u00f3n reciente'}</p>
-            <p className="text-xs text-slate-600">Cantidad de reportes: {selectedSignal.reportCount}</p>
-          </div>
+          <p className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-vereda/70 text-[15px] font-bold text-asfalto">
+            <span aria-hidden="true" className="w-3 h-3 rounded-full" style={{ backgroundColor: SIGNAL_STATUS_COLOR[selectedSignal.status] ?? '#94a3b8' }} />
+            {SIGNAL_STATUS_TEXT[selectedSignal.status] ?? selectedSignal.status}
+          </p>
+          <p className="text-[13px] text-asfalto-suave">
+            {selectedSignal.lastReportedAt
+              ? `\u00daltimo dato: ${new Date(selectedSignal.lastReportedAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short' })}`
+              : 'Todav\u00eda nadie report\u00f3 este sem\u00e1foro'}
+            {selectedSignal.reportCount > 0 ? `, ${selectedSignal.reportCount} ${selectedSignal.reportCount === 1 ? 'reporte' : 'reportes'}` : ''}
+          </p>
           <div className="grid grid-cols-[1fr_auto] gap-2">
-            <button onClick={() => openReportWithGPS(selectedSignal)} className="py-3 rounded-xl bg-amber-500 text-white font-black text-sm">Reportar problema</button>
+            <button onClick={() => openReportWithGPS(selectedSignal)} className="py-3 rounded-xl bg-vial text-asfalto font-bold text-[15px]">{'Reportar un problema'}</button>
             <ShareButton className="px-4" path={`/?s=${selectedSignal.id}`}
               text={`\u{1F6A6} Sem\u00e1foro ${selectedSignal.intersection}: ${(SIGNAL_STATUS_TEXT[selectedSignal.status] ?? '').toLowerCase()} \u00b7 ${BRAND.name}`} />
           </div>
-        </div>
+        </section>
       )}
       {selectedIncident && (
-        <div className="absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-30 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-[11px] font-black uppercase text-red-600">Confiabilidad {Math.round(selectedIncident.reliability * 100)}%</p>
-              <h3 className="font-black text-slate-900">{INCIDENT_LABELS[selectedIncident.type]}</h3>
-              <p className="text-xs text-slate-500">{selectedIncident.addressLabel || 'Avellaneda'} - {new Date(selectedIncident.lastActivityAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}</p>
+        <section aria-label="Reporte" className="ficha absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 max-h-[65vh] overflow-y-auto z-30 bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[13px] text-slate-500">
+                {selectedIncident.sourceType === 'ADMIN' ? 'Informado por el Municipio' : `Reporte de vecinos, ${selectedIncident.confirmations} ${selectedIncident.confirmations === 1 ? 'confirmaci\u00f3n' : 'confirmaciones'}`}
+              </p>
+              <h3 className="font-sign font-bold text-2xl text-asfalto leading-tight">{INCIDENT_LABELS[selectedIncident.type]}</h3>
+              <p className="text-[13px] text-asfalto-suave">
+                {selectedIncident.addressLabel || BRAND.city}{', '}
+                {new Date(selectedIncident.lastActivityAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short' })}
+              </p>
             </div>
-            <button onClick={() => setSelectedIncident(null)} className="font-bold text-slate-500">{'\u2715'}</button>
+            <button onClick={() => setSelectedIncident(null)} aria-label="Cerrar" className="w-9 h-9 -mr-1 -mt-1 rounded-lg text-slate-500 hover:bg-vereda shrink-0">{'\u2715'}</button>
           </div>
-          {selectedIncident.description && <p className="text-sm text-slate-700">{selectedIncident.description}</p>}
           {selectedIncident.endsAt && (
-            <p className="text-xs font-bold text-slate-700">
-              {`Hasta ${new Date(selectedIncident.endsAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}`}
+            <p className="inline-flex px-3 py-1.5 rounded-full bg-vereda/70 text-[14px] font-bold text-asfalto">
+              {`Hasta el ${new Date(selectedIncident.endsAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}`}
             </p>
           )}
+          {selectedIncident.description && <p className="text-[15px] text-asfalto leading-snug">{selectedIncident.description}</p>}
           {selectedIncident.photoUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={selectedIncident.photoUrl} alt="Foto del incidente" className="w-full h-36 object-cover rounded-xl border" />
+            <img src={selectedIncident.photoUrl} alt="Foto del reporte" className="w-full h-40 object-cover rounded-xl border border-vereda" />
           )}
-          <div className="grid grid-cols-2 gap-2">
-            <button onClick={() => voteIncident(selectedIncident.id, 'CONFIRM')} className="py-3 rounded-xl bg-blue-600 text-white font-black text-xs">
-              {`\u{1F44D} Confirmar problema (${selectedIncident.confirmations})`}
-            </button>
-            <button onClick={() => voteIncident(selectedIncident.id, 'RESOLVED')} className="py-3 rounded-xl bg-emerald-600 text-white font-black text-xs">
-              {`\u2705 Ya est\u00e1 solucionado (${selectedIncident.resolutions})`}
-            </button>
-          </div>
+          {selectedIncident.sourceType !== 'ADMIN' && (
+            <div className="space-y-1.5">
+              <p className="text-[13px] font-semibold text-asfalto">{'\u00bfSigue as\u00ed?'}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => voteIncident(selectedIncident.id, 'CONFIRM')} className="py-3 rounded-xl bg-asfalto text-white font-bold text-[15px]">
+                  {'S\u00ed, sigue'}
+                </button>
+                <button onClick={() => voteIncident(selectedIncident.id, 'RESOLVED')} className="py-3 rounded-xl bg-vereda text-asfalto font-bold text-[15px]">
+                  {'Ya se solucion\u00f3'}
+                </button>
+              </div>
+            </div>
+          )}
           <ShareButton className="w-full" path={`/?r=${selectedIncident.id}`}
             text={`\u26A0\uFE0F ${INCIDENT_LABELS[selectedIncident.type]}${selectedIncident.addressLabel ? ` en ${selectedIncident.addressLabel}` : ''} \u00b7 ${BRAND.name}`} />
-        </div>
+        </section>
       )}
       <footer className="absolute bottom-4 left-3 right-3 z-20 flex items-center justify-center gap-3 max-w-xl mx-auto">
-        <button onClick={() => setShowCabaModal(true)} className="flex-1 py-4 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-base shadow-xl flex items-center justify-center gap-2">
-          {'\u{1F697} IR A CABA'}
+        <button onClick={() => setShowCabaModal(true)} className="flex-1 h-14 px-4 rounded-2xl bg-asfalto hover:bg-asfalto-suave text-white font-sign font-bold text-[22px] shadow-xl">
+          {'Ir a CABA'}
         </button>
-        <button onClick={() => openReportWithGPS()} className="flex-1 py-4 px-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-base shadow-xl flex items-center justify-center gap-2">
-          {'\u26A0\uFE0F REPORTAR'}
+        <button onClick={() => openReportWithGPS()} className="flex-1 h-14 px-4 rounded-2xl bg-vial hover:bg-[#f5cd4f] text-asfalto font-sign font-bold text-[22px] shadow-xl ring-1 ring-vial-oscuro/40 flex items-center justify-center gap-2">
+          <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" /><path d="M12 10v4M12 17v.5" strokeLinecap="round" /></svg>
+          {'Reportar'}
         </button>
       </footer>
       {/* Se muestra solo cuando no hay otro cartel abierto. */}

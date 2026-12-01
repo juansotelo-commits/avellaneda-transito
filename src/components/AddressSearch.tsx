@@ -107,18 +107,18 @@ export default function AddressSearch({ onSelect, onClear }: AddressSearchProps)
 
   return (
     <div className="relative pointer-events-auto">
-      <div className="flex items-center gap-2 bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-slate-200 px-3 py-2.5">
+      <div className="h-12 flex items-center gap-2 bg-white rounded-2xl shadow-lg border border-vereda px-3">
         <svg aria-hidden="true" viewBox="0 0 24 24" className="w-5 h-5 shrink-0 text-slate-500" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
         </svg>
         <input
           ref={inputRef} type="search" value={query} enterKeyHint="search" autoComplete="off"
           onChange={(e) => setQuery(e.target.value)} onFocus={() => results.length && setOpen(true)} onKeyDown={onKeyDown}
-          placeholder={'Buscar dirección o lugar'} aria-label={'Buscar dirección o lugar'}
+          placeholder={'Buscar una dirección'} aria-label={'Buscar dirección o lugar'}
           role="combobox" aria-expanded={showList} aria-controls="address-search-results" aria-autocomplete="list"
-          className="flex-1 min-w-0 bg-transparent text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="flex-1 min-w-0 bg-transparent text-base font-medium text-asfalto placeholder:text-slate-500 outline-none [&::-webkit-search-cancel-button]:hidden"
         />
-        {status === 'loading' && query.trim().length >= 3 && <span className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-blue-600 animate-spin shrink-0" aria-label="Buscando" />}
+        {status === 'loading' && query.trim().length >= 3 && <span className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-asfalto animate-spin shrink-0" aria-label="Buscando" />}
         {query && (
           <button type="button" onClick={clear} aria-label={'Borrar búsqueda'} className="text-slate-400 hover:text-slate-700 font-bold text-sm shrink-0">{'✕'}</button>
         )}
