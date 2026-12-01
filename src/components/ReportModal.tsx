@@ -101,6 +101,10 @@ export default function ReportModal({
         <button type="submit" disabled={loading} className="w-full py-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-lg shadow-lg disabled:opacity-50">
           {loading ? 'Enviando...' : 'ENVIAR REPORTE'}
         </button>
+        <p className="text-[11px] text-center text-slate-500">
+          {'Tu reporte se ve en el mapa. No incluyas datos personales. '}
+          <a href="/privacidad" target="_blank" rel="noopener" className="underline font-bold">{'Privacidad'}</a>
+        </p>
       </form>
     </div>
   );

@@ -91,6 +91,7 @@ export default function MapLegend({ open, onToggle, showLive, showParking = fals
           {showLive && <Section title="En vivo (TomTom)" items={LIVE} />}
           <Section title={'Semáforos'} items={SIGNALS} />
           {showParking && <Section title={'Estacionamiento'} items={PARKING} />}
+          <a href="/privacidad" className="block text-[11px] font-bold text-slate-500 underline pt-1">{'Privacidad'}</a>
         </div>
       )}
     </>
