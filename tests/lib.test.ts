@@ -238,3 +238,13 @@ describe('estado por barrio', async () => {
     expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(6);
   });
 });
+
+describe('estado por barrio: solo lo que pasa dentro del partido', async () => {
+  const { barrioStatuses } = await import('@/lib/barrios');
+  it('un corte del lado de Lanús no cuenta para ningún barrio', () => {
+    const corteLanus = { id: 'x', kind: 'CORTE', severity: 3, description: '', from: null, to: null, delayMinutes: null, lengthMeters: null,
+      startTime: null, geometry: { type: 'LineString', coordinates: [[-58.3856, -34.685], [-58.3848, -34.6844]] } } as never;
+    const out = barrioStatuses({ incidents: [], signals: [], live: [corteLanus] });
+    expect(out.every((b) => b.level === 'NORMAL')).toBe(true);
+  });
+});

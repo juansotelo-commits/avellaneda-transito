@@ -1,4 +1,5 @@
 import type { IncidentDTO, LiveIncidentDTO, SignalDTO } from '@/types/traffic';
+import { isInAvellaneda } from '@/lib/avellaneda-area';
 
 // Las 7 localidades de Avellaneda con su límite (OpenStreetMap, límites administrativos de nivel 8;
 // © colaboradores de OpenStreetMap, licencia ODbL), simplificado a ~12 m. Generado el 1/12/2026.
@@ -42,7 +43,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Estado de cada localidad según lo que pasa dentro de su límite. */
 export function barrioStatuses(data: { incidents: IncidentDTO[]; signals: SignalDTO[]; live: LiveIncidentDTO[] }): BarrioStatus[] {
   return BARRIOS.map((b) => {
-    const inside = (lng: number, lat: number) => inRing(lng, lat, b.ring);
+    // Dentro de la localidad y dentro del partido (los límites de OpenStreetMap a veces se pasan un poco,
+    // y el tránsito en vivo llega de una zona amplia que incluye CABA y Lanús).
+    const inside = (lng: number, lat: number) => inRing(lng, lat, b.ring) && isInAvellaneda(lng, lat);
     const incidents = data.incidents.filter((i) => inside(i.lng, i.lat));
     const live = data.live.filter((l) => {
       const pts = l.geometry.type === 'Point' ? [l.geometry.coordinates] : l.geometry.coordinates;
