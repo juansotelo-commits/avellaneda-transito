@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
+import { BARRIOS } from '@/lib/barrios';
+import { COVERAGE_LABEL, PARTIDOS, partidoAt } from '@/lib/coverage';
+import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
+import { OSM_SIGNALS } from '@/lib/osm-signals';
+import { OSM_SIGNALS_ZS } from '@/lib/osm-signals-zs';
 
 export const metadata: Metadata = {
   title: `${BRAND.shortName} para municipios`,
@@ -25,9 +30,18 @@ const forMunicipality = [
   ['Carteles con QR', 'Se imprime un cartel por semáforo: el vecino escanea y reporta ese semáforo directamente.'],
 ] as const;
 
+// Lo que ya está cargado y funcionando, contado desde los datos de la app.
+const allSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS];
+const coverage = PARTIDOS.map((p) => ({
+  name: p.name,
+  signals: allSignals.filter((s) => partidoAt(s.lng, s.lat)?.name === p.name).length,
+  barrios: BARRIOS.filter((b) => b.partido === p.name).map((b) => b.name.replace(/ \(.*\)$/, '')),
+}));
+const roundDown = (n: number) => Math.floor(n / 50) * 50;
+
 const steps = [
   ['1', 'Piloto de 1 o 2 meses', 'En una zona acotada (por ejemplo, el centro o un corredor principal), sin costo.'],
-  ['2', 'Carga inicial', 'Ya hay semáforos cargados desde datos abiertos; el área de Tránsito los revisa y completa.'],
+  ['2', 'Carga inicial', 'Semáforos, avenidas y localidades ya están cargados desde datos abiertos; el área de Tránsito los revisa y marca su estado.'],
   ['3', 'Difusión', 'Redes del Municipio y carteles con QR en los semáforos de la zona.'],
   ['4', 'Medición', 'Se compara cuánto tardaba una reparación antes y durante el piloto.'],
 ] as const;
@@ -52,7 +66,25 @@ export default function MunicipiosPage() {
         </div>
       </section>
 
-      <section className="max-w-4xl mx-auto px-5 py-12 space-y-4">
+      <section className="max-w-4xl mx-auto px-5 py-12 space-y-6">
+        <div className="space-y-2">
+          <h2 className="text-2xl font-black">{`Ya funciona en ${COVERAGE_LABEL}`}</h2>
+          <p className="text-slate-700 max-w-3xl leading-relaxed">
+            {`Más de ${roundDown(allSignals.length)} semáforos, ${AVELLANEDA_CORRIDORS.length} avenidas y puentes con su estado en vivo y ${BARRIOS.length} localidades con su propio resumen. Sumar otro partido lleva días, no meses: los datos de base salen de fuentes abiertas.`}
+          </p>
+        </div>
+        <ul className="grid sm:grid-cols-3 gap-4">
+          {coverage.map((p) => (
+            <li key={p.name} className="rounded-2xl border p-5 space-y-2">
+              <h3 className="font-black text-lg">{p.name}</h3>
+              <p className="text-sm font-bold text-slate-800">{`${p.signals} semáforos cargados`}</p>
+              <p className="text-sm text-slate-600 leading-relaxed">{p.barrios.join(', ')}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="max-w-4xl mx-auto px-5 pb-12 space-y-4">
         <h2 className="text-2xl font-black">{'El problema'}</h2>
         <p className="text-slate-700 max-w-3xl leading-relaxed">
           {'Hoy un semáforo apagado llega al Municipio por teléfono, por redes o por WhatsApp, muchas veces sin la esquina exacta y repetido por varios vecinos. Nadie sabe cuánto se tardó en arreglarlo, y el vecino no se entera si alguien lo atendió. Mientras tanto, los cortes programados se comunican en posteos que pocos ven a tiempo.'}

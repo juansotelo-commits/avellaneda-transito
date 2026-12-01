@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LogoMark from '@/components/LogoMark';
 import { BRAND } from '@/lib/brand';
 import { AREAS } from '@/lib/work-status';
+import { COVERAGE_LABEL } from '@/lib/coverage';
 
 export const metadata: Metadata = { title: `Guía de uso del Admin · ${BRAND.name}` };
 
@@ -37,6 +38,7 @@ function Tip({ children }: { children: React.ReactNode }) {
 const B = ({ children }: { children: React.ReactNode }) => <strong className="font-bold text-asfalto">{children}</strong>;
 
 const CONTENTS = [
+  ['zona', 'Qué zona cubre'],
   ['cuenta', 'Tu cuenta'],
   ['bandeja', 'Bandeja de reclamos'],
   ['cortes', 'Cargar un corte'],
@@ -66,11 +68,21 @@ export default function AdminHelpPage() {
           <Link href="/" className="px-4 py-2.5 rounded-xl bg-vereda text-asfalto text-[15px] font-bold">{'Ver el mapa'}</Link>
         </div>
 
-        <nav aria-label="Contenido" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <nav aria-label="Contenido" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {CONTENTS.map(([id, label]) => (
             <a key={id} href={`#${id}`} className="px-3 py-2 rounded-lg border border-vereda text-[14px] font-semibold text-asfalto hover:bg-vereda/50">{label}</a>
           ))}
         </nav>
+
+        <Section id="zona" title="Qué zona cubre">
+          <p>
+            La app cubre <B>{COVERAGE_LABEL}</B>. Un mismo Admin maneja los tres partidos: la bandeja, los semáforos, los cortes y el tablero incluyen todo.
+          </p>
+          <p>
+            Cuando una búsqueda encuentra la misma esquina en dos partidos, el resultado dice de cuál es, por ejemplo «Mitre y Alsina (Avellaneda)» o «Mitre y Alsina (Quilmes)». Antes de publicar, fijate que sea la correcta.
+          </p>
+          <Tip>Los semáforos de Lanús y Quilmes arrancan sin estado. Se van completando con los reportes de los vecinos o marcándolos desde la sección Semáforos.</Tip>
+        </Section>
 
         <Section id="cuenta" title="Tu cuenta">
           <p>
@@ -103,7 +115,7 @@ export default function AdminHelpPage() {
 
         <Section id="cortes" title="Cargar un corte">
           <Steps items={[
-            <>En <B>Cargar corte manual</B>, escribí la dirección o la esquina (por ejemplo «Mitre 1400» o «Mitre y Alsina») y tocá <B>Buscar</B>. Si aparecen varias opciones, elegí la correcta.</>,
+            <>En <B>Cargar corte manual</B>, escribí la dirección o la esquina (por ejemplo «Mitre 1400», «Hipólito Yrigoyen y 25 de Mayo» o «Calchaquí y Lamadrid») y tocá <B>Buscar</B>. Si aparecen varias opciones, elegí la correcta.</>,
             <>La avenida se elige sola. Si no es una avenida principal, queda como «Otra calle».</>,
             <>Escribí el motivo: «Obra de AySA», «Feria», «Choque».</>,
             <>Si es un corte programado, completá <B>Desde</B> y <B>Hasta</B>. Aparece en el mapa a la hora de inicio y se cierra solo a la hora de fin.</>,
@@ -115,7 +127,7 @@ export default function AdminHelpPage() {
 
         <Section id="semaforos" title="Semáforos">
           <Steps items={[
-            <>En la sección <B>Semáforos</B>, buscá la esquina por calle («mitre alsina»). Con <B>Solo con estado cargado</B> ves los que tienen un estado.</>,
+            <>En la sección <B>Semáforos</B>, buscá la esquina por calle («mitre alsina», «yrigoyen 25 de mayo»). Con <B>Solo con estado cargado</B> ves los que tienen un estado.</>,
             <>Cambiá el estado con el selector: Funcionando, Apagado, Tildado o Funcionamiento irregular.</>,
             <>Para agregar uno que falta, usá <B>Cargar semáforo manualmente</B>. Si esa esquina ya tiene semáforo, aparece un aviso amarillo: en general alcanza con marcar su estado ahí mismo.</>,
           ]} />
@@ -125,7 +137,7 @@ export default function AdminHelpPage() {
 
         <Section id="estacionar" title="Prohibido estacionar">
           <Steps items={[
-            <>En <B>Prohibido estacionar</B>, escribí la calle y las dos esquinas del tramo (por ejemplo «Av. Mitre», desde «Alsina» hasta «Berutti»).</>,
+            <>En <B>Prohibido estacionar</B>, escribí la calle y las dos esquinas del tramo (por ejemplo «Av. Mitre», desde «Alsina» hasta «Berutti», o «Rivadavia» en Quilmes, desde «Sarmiento» hasta «Moreno»).</>,
             <>Si querés, agregá el horario («Lun a vie 7 a 20 h») y un detalle («Mano izquierda»).</>,
             <>Tocá <B>Buscar tramo</B>, revisá los metros y tocá <B>Guardar tramo</B>.</>,
           ]} />

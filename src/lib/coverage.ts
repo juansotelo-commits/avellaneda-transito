@@ -47,3 +47,28 @@ export function inCoverageBox(lng: number, lat: number): boolean {
   return Number.isFinite(lat) && Number.isFinite(lng)
     && lat >= COVERAGE_BOX.minLat && lat <= COVERAGE_BOX.maxLat && lng >= COVERAGE_BOX.minLng && lng <= COVERAGE_BOX.maxLng;
 }
+
+export type Bounds = [[number, number], [number, number]];
+
+/** Recuadro [[oeste, sur], [este, norte]] de un conjunto de puntos. */
+export function boundsOf(points: [number, number][]): Bounds {
+  const lngs = points.map((p) => p[0]), lats = points.map((p) => p[1]);
+  return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
+}
+
+export const COVERAGE_BOUNDS: Bounds = boundsOf(all);
+
+// Partido del vecino, recordado en su teléfono para abrir el mapa ahí la próxima vez. No se envía a ningún lado.
+const PARTIDO_KEY = 'transitando_partido';
+export function rememberPartido(name: string) {
+  try { localStorage.setItem(PARTIDO_KEY, name); } catch { /* sin storage */ }
+}
+export function rememberedPartido(): Partido | null {
+  try { return PARTIDOS.find((p) => p.name === localStorage.getItem(PARTIDO_KEY)) ?? null; } catch { return null; }
+}
+
+/** Vista inicial del mapa: el partido del vecino si se conoce, si no toda la zona. */
+export function initialBounds(): Bounds {
+  const p = rememberedPartido();
+  return p ? boundsOf(p.ring) : COVERAGE_BOUNDS;
+}

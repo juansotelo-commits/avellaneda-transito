@@ -7,8 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 const withWorker = maplibregl as unknown as { setWorkerUrl?: (url: string) => void };
 if (typeof window !== 'undefined' && withWorker.setWorkerUrl) withWorker.setWorkerUrl('/maplibre-gl-worker.mjs');
 import { INCIDENT_LABELS, LIVE_KIND_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveIncidentDTO, type SignalDTO } from '@/types/traffic';
-import { AVELLANEDA_CENTER } from '@/lib/avellaneda-network';
-import { PARTIDOS, isInCoverage } from '@/lib/coverage';
+import { PARTIDOS, initialBounds, isInCoverage, partidoAt, rememberPartido } from '@/lib/coverage';
 import { PARKING_COLOR, type ParkingDTO } from '@/lib/parking';
 
 interface TrafficMapProps {
@@ -161,8 +160,9 @@ export default function TrafficMap({
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
-      center: [AVELLANEDA_CENTER.lng, AVELLANEDA_CENTER.lat], zoom: AVELLANEDA_CENTER.zoom,
-      minZoom: 11.5, maxZoom: 18,
+      // Abre en el partido del vecino (si ya lo conocemos) o mostrando toda la zona.
+      bounds: initialBounds(), fitBoundsOptions: { padding: 24 },
+      minZoom: 10.5, maxZoom: 18,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('load', () => {
@@ -178,7 +178,12 @@ export default function TrafficMap({
         paint: { 'fill-color': '#111214', 'fill-opacity': 0.07 } });
       map.addLayer({ id: 'coverage-edge', type: 'line', source: 'coverage', filter: ['==', ['get', 'kind'], 'edge'],
         paint: { 'line-color': '#111214', 'line-opacity': 0.45, 'line-width': 1.5, 'line-dasharray': [3, 2] } });
-      const reportCoverage = () => { const c = map.getCenter(); onCoverageRef.current?.(isInCoverage(c.lng, c.lat)); };
+      // Dentro de la zona si el centro cae en un partido o si se ve entero alguno (vista de toda la Zona Sur).
+      const reportCoverage = () => {
+        const c = map.getCenter(), b = map.getBounds();
+        const seesWholePartido = PARTIDOS.some((p) => p.ring.every(([lng, lat]) => b.contains([lng, lat])));
+        onCoverageRef.current?.(isInCoverage(c.lng, c.lat) || seesWholePartido);
+      };
       map.on('moveend', reportCoverage);
       reportCoverage();
 
@@ -414,6 +419,8 @@ export default function TrafficMap({
       return;
     }
     const lngLat: [number, number] = [userLocation.lng, userLocation.lat];
+    const partido = partidoAt(userLocation.lng, userLocation.lat);
+    if (partido) rememberPartido(partido.name);
     if (userMarkerRef.current) {
       userMarkerRef.current.setLngLat(lngLat);
     } else {

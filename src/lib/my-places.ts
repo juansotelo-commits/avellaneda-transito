@@ -1,3 +1,4 @@
+import { partidoAt, rememberPartido } from '@/lib/coverage';
 import { INCIDENT_LABELS, LIVE_KIND_LABELS, type IncidentDTO, type LiveIncidentDTO, type SignalDTO } from '@/types/traffic';
 
 // "Mi zona": lugares que el vecino guarda en su teléfono (casa, trabajo...). No se envían a ningún lado.
@@ -16,6 +17,9 @@ export function loadPlaces(): MyPlace[] {
 }
 export function savePlaces(list: MyPlace[]) {
   try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX_PLACES))); } catch { /* sin storage */ }
+  // El mapa va a abrir en el partido del primer lugar guardado.
+  const partido = list[0] ? partidoAt(list[0].lng, list[0].lat) : null;
+  if (partido) rememberPartido(partido.name);
 }
 
 const meters = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
