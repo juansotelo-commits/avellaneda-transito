@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
+import LogoMark from '@/components/LogoMark';
 
 // Encabezado: la placa de la marca (como un cartel de calle) y, debajo, cómo está el tránsito ahora.
 
@@ -13,16 +14,6 @@ const STATUS_COLOR: Record<string, string> = {
 interface Props {
   status: { status: string; label: string; summary: string } | null;
   liveUpdatedAt: string | null;
-}
-
-function TrafficLightMark() {
-  return (
-    <span aria-hidden="true" className="flex flex-col items-center justify-between w-[15px] h-[34px] rounded-[5px] bg-asfalto-suave py-[3px] ring-1 ring-white/70 shrink-0">
-      <span className="w-[9px] h-[9px] rounded-full bg-[#ef4444]" />
-      <span className="w-[9px] h-[9px] rounded-full bg-[#f59e0b]" />
-      <span className="w-[9px] h-[9px] rounded-full bg-[#22c55e]" />
-    </span>
-  );
 }
 
 export default function AppHeader({ status, liveUpdatedAt }: Props) {
@@ -46,7 +37,7 @@ export default function AppHeader({ status, liveUpdatedAt }: Props) {
   return (
     <div className="pointer-events-auto rounded-2xl shadow-lg bg-white overflow-visible">
       <div className="placa rounded-t-2xl px-3.5 py-2.5 flex items-center gap-2.5">
-        <TrafficLightMark />
+        <LogoMark size={42} className="rounded-[10px] ring-1 ring-white/25" />
         <div className="min-w-0 flex-1 leading-none">
           <p className="font-sign font-bold text-[26px] tracking-[0.01em]">{BRAND.shortName}</p>
           <p className="text-[11px] text-white/70 mt-0.5">{BRAND.city}</p>

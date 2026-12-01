@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import LogoMark from '@/components/LogoMark';
 
 // Cartel "Instalá la app": aparece una sola vez en el celular, con los pasos según el teléfono.
 // - Android con Chrome/Edge: botón "Instalar" (usa el aviso de instalación del navegador).
@@ -83,7 +84,7 @@ export default function InstallPrompt({ blocked }: { blocked: boolean }) {
       className="ficha absolute bottom-24 inset-x-3 z-40 mx-auto max-w-sm bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-2">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="flex flex-col items-center justify-between w-[13px] h-[30px] rounded-[4px] bg-asfalto py-[3px] shrink-0"><span className="w-[7px] h-[7px] rounded-full bg-[#ef4444]" /><span className="w-[7px] h-[7px] rounded-full bg-[#f59e0b]" /><span className="w-[7px] h-[7px] rounded-full bg-[#22c55e]" /></span>
+          <LogoMark size={36} />
           <h2 id="install-title" className="font-sign font-bold text-asfalto text-xl leading-tight">
             {'Instalá la app en tu celular'}
           </h2>

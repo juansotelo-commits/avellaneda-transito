@@ -11,6 +11,7 @@ import Inbox from '@/components/admin/Inbox';
 import Dashboard from '@/components/admin/Dashboard';
 import Users from '@/components/admin/Users';
 import AccountBar, { type Me } from '@/components/admin/AccountBar';
+import LogoMark from '@/components/LogoMark';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -271,9 +272,12 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-vereda/40 p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
       <div className="placa rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="leading-tight">
+        <div className="flex items-center gap-3 leading-tight">
+          <LogoMark size={48} className="rounded-[12px] ring-1 ring-white/25" />
+          <div>
           <h1 className="font-sign font-bold text-[30px]">{BRAND.shortName}</h1>
           <p className="text-[14px] text-white/75">{`Centro de control, ${BRAND.city}`}</p>
+          </div>
         </div>
         <Link href="/" className="px-4 py-2.5 rounded-xl bg-vial text-asfalto text-[15px] font-bold">{'Ver el mapa'}</Link>
       </div>

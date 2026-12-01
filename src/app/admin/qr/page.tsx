@@ -5,6 +5,7 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import type { SignalDTO } from '@/types/traffic';
 import { BRAND } from '@/lib/brand';
+import LogoMark from '@/components/LogoMark';
 
 // Hoja para imprimir: un cartel con QR por semáforo, para pegar en el poste.
 // El QR abre la app directo en ese semáforo, con el botón para reportarlo.
@@ -76,7 +77,10 @@ export default function QrSheetPage() {
       <div className="max-w-4xl mx-auto px-4 pb-8 print:p-0 grid grid-cols-2 gap-4 print:gap-0">
         {toPrint.map((s) => (
           <div key={s.id} className="bg-white border-2 border-asfalto rounded-2xl print:rounded-none p-4 flex flex-col items-center text-center gap-2 break-inside-avoid print:h-[99mm]">
-            <p className="text-lg font-bold leading-tight text-asfalto">{'¿Este semáforo no anda?'}</p>
+            <div className="flex items-center gap-2">
+              <LogoMark size={34} />
+              <p className="text-lg font-bold leading-tight text-asfalto">{'¿Este semáforo no anda?'}</p>
+            </div>
             <p className="text-sm font-bold text-slate-700">{'Escaneá y avisá en 1 minuto'}</p>
             <div className="w-40 h-40" dangerouslySetInnerHTML={{ __html: svgs[s.id] ?? '' }} />
             <p className="text-sm font-bold text-asfalto">{s.intersection}</p>
