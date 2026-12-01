@@ -449,5 +449,10 @@ export default function TrafficMap({
     }
   }, [incidents, onSelectIncident]);
 
-  return <div ref={containerRef} className="w-full h-full" />;
+  return (
+    <div className="w-full h-full">
+      <p id="map-help" className="sr-only">{'Lo que muestra el mapa también está en «Ver novedades en lista», arriba.'}</p>
+      <div ref={containerRef} className="w-full h-full" role="region" aria-label="Mapa del tránsito" aria-describedby="map-help" />
+    </div>
+  );
 }

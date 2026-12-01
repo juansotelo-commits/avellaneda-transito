@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDialog } from '@/hooks/useDialog';
 import TrafficMap from '@/components/TrafficMap';
 import type { ParkingDTO } from '@/lib/parking';
 import ReportModal from '@/components/ReportModal';
@@ -12,6 +13,7 @@ import ShareButton from '@/components/ShareButton';
 import SignalHistoryLine from '@/components/SignalHistoryLine';
 import MyZone from '@/components/MyZone';
 import AppHeader from '@/components/AppHeader';
+import NewsList from '@/components/NewsList';
 import { barrioAt, type BarrioStatus } from '@/lib/barrios';
 import LayersMenu from '@/components/LayersMenu';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
@@ -54,6 +56,7 @@ export default function HomePage() {
   const [searchPlace, setSearchPlace] = useState<SearchPlace | null>(null);
   const [live, setLive] = useState<LiveTrafficResponse | null>(null);
   const [showLive, setShowLive] = useState(true);
+  const [showNews, setShowNews] = useState(false);
   const [parking, setParking] = useState<ParkingDTO[]>([]);
   const [showParking, setShowParking] = useState(true);
   const [showLocationPrompt, setShowLocationPrompt] = useState(false);
@@ -208,6 +211,15 @@ export default function HomePage() {
     else { const err = await res.json(); alert(err.error || 'No se pudo registrar tu validaci\u00f3n'); }
   };
 
+  // Accesibilidad: el aviso de ubicación es una ventana (foco adentro, Escape cierra); las fichas
+  // reciben el foco al abrirse para que el lector de pantalla las anuncie, y Escape las cierra.
+  const locationRef = useRef<HTMLDivElement>(null);
+  const signalCardRef = useRef<HTMLElement>(null);
+  const incidentCardRef = useRef<HTMLElement>(null);
+  useDialog(locationRef, { open: showLocationPrompt, onClose: dismissLocation });
+  useDialog(signalCardRef, { open: !!selectedSignal, onClose: () => setSelectedSignal(null), trap: false, focusKey: selectedSignal?.id });
+  useDialog(incidentCardRef, { open: !!selectedIncident, onClose: () => setSelectedIncident(null), trap: false, focusKey: selectedIncident?.id });
+
   return (
     <main className="relative w-screen h-dvh overflow-hidden bg-slate-100 select-none">
       <TrafficMap
@@ -231,10 +243,10 @@ export default function HomePage() {
       )}
       {showLocationPrompt && (
         <div className="absolute inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 p-3">
-          <div role="dialog" aria-modal="true" aria-labelledby="location-prompt-title"
+          <div ref={locationRef} role="dialog" aria-modal="true" aria-labelledby="location-prompt-title"
             className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 space-y-3">
-            <p className="text-3xl">{'\u{1F4CD}'}</p>
-            <h2 id="location-prompt-title" className="font-sign font-bold text-2xl text-asfalto leading-tight">{'¿Querés compartir tu ubicación?'}</h2>
+            <p className="text-3xl" aria-hidden="true">{'\u{1F4CD}'}</p>
+            <h2 id="location-prompt-title" tabIndex={-1} className="outline-none font-sign font-bold text-2xl text-asfalto leading-tight">{'¿Querés compartir tu ubicación?'}</h2>
             <p className="text-sm text-slate-600 leading-snug">
               {'Te mostramos en el mapa dónde estás y el punto se va moviendo con vos. Tu ubicación no se guarda ni se envía a nadie.'}
             </p>
@@ -254,7 +266,7 @@ export default function HomePage() {
       <header className="absolute top-3 left-3 right-14 z-20 flex flex-col gap-2 max-w-md pointer-events-none">
         <AppHeader status={data?.avellanedaAhora ?? null} liveUpdatedAt={live?.enabled ? live.updatedAt : null}
           barrios={data?.barrios ?? []} userBarrio={userLocation ? barrioAt(userLocation.lng, userLocation.lat)?.name ?? null : null}
-          onFocusBarrio={(b) => setFocusCoords({ lat: b.lat, lng: b.lng })} />
+          onFocusBarrio={(b) => setFocusCoords({ lat: b.lat, lng: b.lng })} onOpenNews={() => setShowNews(true)} />
         {offline && (
           <p role="status" className="pointer-events-auto bg-asfalto text-white rounded-xl px-3 py-2 text-[13px] shadow-lg">
             <span className="font-bold text-vial">{'Sin conexión. '}</span>
@@ -306,11 +318,11 @@ export default function HomePage() {
         </aside>
       )}
       {selectedSignal && (
-        <section aria-label="Semáforo" className="ficha absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-30 bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-3">
+        <section ref={signalCardRef} aria-label="Semáforo" className="ficha absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-30 bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[13px] text-slate-500">{'Sem\u00e1foro'}</p>
-              <h3 className="font-sign font-bold text-2xl text-asfalto leading-tight">{selectedSignal.intersection}</h3>
+              <h3 tabIndex={-1} className="outline-none font-sign font-bold text-2xl text-asfalto leading-tight">{selectedSignal.intersection}</h3>
             </div>
             <button onClick={() => setSelectedSignal(null)} aria-label="Cerrar" className="w-9 h-9 -mr-1 -mt-1 rounded-lg text-slate-500 hover:bg-vereda shrink-0">{'\u2715'}</button>
           </div>
@@ -333,13 +345,13 @@ export default function HomePage() {
         </section>
       )}
       {selectedIncident && (
-        <section aria-label="Reporte" className="ficha absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 max-h-[65vh] overflow-y-auto z-30 bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-3">
+        <section ref={incidentCardRef} aria-label="Reporte" className="ficha absolute bottom-24 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 max-h-[65vh] overflow-y-auto z-30 bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[13px] text-slate-500">
                 {selectedIncident.sourceType === 'ADMIN' ? 'Informado por el Municipio' : `Reporte de vecinos, ${selectedIncident.confirmations} ${selectedIncident.confirmations === 1 ? 'confirmaci\u00f3n' : 'confirmaciones'}`}
               </p>
-              <h3 className="font-sign font-bold text-2xl text-asfalto leading-tight">{INCIDENT_LABELS[selectedIncident.type]}</h3>
+              <h3 tabIndex={-1} className="outline-none font-sign font-bold text-2xl text-asfalto leading-tight">{INCIDENT_LABELS[selectedIncident.type]}</h3>
               <p className="text-[13px] text-asfalto-suave">
                 {selectedIncident.addressLabel || BRAND.city}{', '}
                 {new Date(selectedIncident.lastActivityAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short' })}
@@ -388,6 +400,10 @@ export default function HomePage() {
       <ReportModal key={presetSignalForReport?.id ?? 'free'} open={showReportModal} coords={pickedCoords} presetSignal={presetSignalForReport}
         onRequestMapPick={() => { setShowReportModal(false); setPickLocationMode(true); }} onClose={() => setShowReportModal(false)} onSubmitted={() => { void loadOverview(true); }} />
       <CabaRouteModal open={showCabaModal} onClose={() => setShowCabaModal(false)} />
+      <NewsList open={showNews} onClose={() => setShowNews(false)} incidents={data?.incidents ?? []} signals={data?.signals ?? []} live={liveIncidents}
+        onSelectIncident={(i) => { setSelectedSignal(null); setSelectedIncident(i); setFocusCoords({ lat: i.lat, lng: i.lng }); }}
+        onSelectSignal={(s) => { setSelectedIncident(null); setSelectedSignal(s); setFocusCoords({ lat: s.lat, lng: s.lng }); }}
+        onFocus={(c) => setFocusCoords(c)} />
     </main>
   );
 }

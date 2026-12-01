@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useDialog } from '@/hooks/useDialog';
 import type { CabaAnalysisResult } from '@/lib/caba-router';
 
 export default function CabaRouteModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -19,14 +20,17 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
     return () => { cancelled = true; };
   }, [open, origin, destination]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, { open, onClose });
+
   if (!open) return null;
 
   const selectCls = 'w-full mt-1 border border-vereda rounded-xl p-3 text-[15px] font-semibold text-asfalto bg-white';
   return (
-    <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div role="dialog" aria-labelledby="caba-title" className="ficha bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="caba-title" className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="ficha bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="sticky top-0 bg-white z-10 px-5 pt-4 pb-3 border-b border-vereda flex items-start justify-between gap-3">
-          <h2 id="caba-title" className="font-sign font-bold text-[28px] leading-tight text-asfalto">{'Ir a CABA'}</h2>
+          <h2 id="caba-title" tabIndex={-1} className="outline-none font-sign font-bold text-[28px] leading-tight text-asfalto">{'Ir a CABA'}</h2>
           <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -mr-2 rounded-xl text-slate-500 hover:bg-vereda">{'\u2715'}</button>
         </div>
         <div className="px-5 py-4 space-y-4">
@@ -54,9 +58,9 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
               </select>
             </label>
           </div>
-          {loading && <p className="text-[14px] text-asfalto-suave">{'Mirando cortes y demoras\u2026'}</p>}
+          {loading && <p role="status" className="text-[14px] text-asfalto-suave">{'Mirando cortes y demoras\u2026'}</p>}
           {result && (
-            <div className="space-y-3">
+            <div className="space-y-3" aria-live="polite">
               {result.alertBanner && (
                 <div className="rounded-xl overflow-hidden border border-vial-oscuro/40">
                   <div className="cinta-aviso h-2" aria-hidden="true" />

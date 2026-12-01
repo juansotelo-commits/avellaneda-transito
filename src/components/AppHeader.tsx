@@ -19,11 +19,12 @@ interface Props {
   /** Barrio donde está el vecino (si compartió su ubicación): va primero en la lista. */
   userBarrio?: string | null;
   onFocusBarrio?: (b: BarrioStatus) => void;
+  onOpenNews?: () => void;
 }
 
 const LEVEL_ORDER: Record<string, number> = { CRITICO: 0, COMPLICADO: 1, MODERADO: 2, NORMAL: 3 };
 
-export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBarrio = null, onFocusBarrio }: Props) {
+export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBarrio = null, onFocusBarrio, onOpenNews }: Props) {
   const [menu, setMenu] = useState(false);
   const [showBarrios, setShowBarrios] = useState(false);
   // El barrio del vecino primero; después, de peor a mejor.
@@ -50,7 +51,7 @@ export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBar
       <div className="px-3 pt-2.5 pb-2 flex items-center gap-2 border-b border-vereda">
         <LogoMark bare size={42} />
         <div className="min-w-0 flex-1 leading-none">
-          <p className="font-sign font-bold text-[26px] tracking-[0.01em] text-asfalto">{BRAND.shortName}</p>
+          <h1 className="font-sign font-bold text-[26px] tracking-[0.01em] text-asfalto">{BRAND.shortName}</h1>
           <p className="text-[11px] text-asfalto-suave mt-0.5">{BRAND.city}</p>
         </div>
         <div className="relative" ref={menuRef}>
@@ -82,13 +83,18 @@ export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBar
         </p>
         {status && <p className="text-[13px] text-asfalto-suave leading-snug mt-0.5">{status.summary}</p>}
         {time && <p className="text-[11px] text-slate-500 mt-1">{`Tránsito en vivo de TomTom, actualizado ${time}`}</p>}
-        {barrios.length > 0 && (
-          <button onClick={() => setShowBarrios((v) => !v)} aria-expanded={showBarrios}
-            className="mt-1.5 flex items-center gap-1 text-[13px] font-bold text-asfalto underline underline-offset-4">
-            {showBarrios ? 'Ocultar barrios' : 'Ver por barrio'}
-            <span aria-hidden="true" className={`transition-transform ${showBarrios ? 'rotate-180' : ''}`}>{'\u25BE'}</span>
-          </button>
-        )}
+        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+          {barrios.length > 0 && (
+            <button onClick={() => setShowBarrios((v) => !v)} aria-expanded={showBarrios}
+              className="flex items-center gap-1 text-[13px] font-bold text-asfalto underline underline-offset-4">
+              {showBarrios ? 'Ocultar barrios' : 'Ver por barrio'}
+              <span aria-hidden="true" className={`transition-transform ${showBarrios ? 'rotate-180' : ''}`}>{'\u25BE'}</span>
+            </button>
+          )}
+          {onOpenNews && (
+            <button onClick={onOpenNews} className="text-[13px] font-bold text-asfalto underline underline-offset-4">{'Ver novedades en lista'}</button>
+          )}
+        </div>
       </div>
       {showBarrios && (
         <ul className="border-t border-vereda max-h-[40vh] overflow-y-auto">

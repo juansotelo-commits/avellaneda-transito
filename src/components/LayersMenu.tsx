@@ -49,7 +49,7 @@ export default function LayersMenu({ layers, onOpenAccesses, accessesCount }: {
               <span className="block text-[15px] font-semibold text-asfalto">Accesos a CABA</span>
               <span className="block text-xs text-slate-500">{`Estado de los ${accessesCount} puentes y accesos`}</span>
             </span>
-            <span aria-hidden="true" className="text-slate-400 text-lg">›</span>
+            <span aria-hidden="true" className="text-slate-500 text-lg">›</span>
           </button>
         </div>
       )}

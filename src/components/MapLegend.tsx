@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useDialog } from '@/hooks/useDialog';
 import { TRAFFIC_COLOR_MAP } from '@/types/traffic';
 import { PARKING_COLOR } from '@/lib/parking';
 
@@ -33,7 +34,7 @@ const PARKING: LegendItem[] = [
 function Section({ title, items }: { title: string; items: LegendItem[] }) {
   return (
     <div>
-      <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1.5">{title}</p>
+      <p className="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5">{title}</p>
       <ul className="space-y-1">
         {items.map((item) => (
           <li key={item.label} className="flex items-center gap-2.5 text-xs text-slate-800">
@@ -54,6 +55,8 @@ interface MapLegendProps { open: boolean; onToggle: () => void; showLive: boolea
 
 export default function MapLegend({ open, onToggle, showLive, showParking = false }: MapLegendProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Panel no modal: Escape cierra y el foco vuelve al botón, pero Tab puede seguir al mapa.
+  useDialog(panelRef, { open, onClose: onToggle, trap: false });
   const [maxHeight, setMaxHeight] = useState<number | null>(null);
 
   // El panel crece hacia arriba: se mide dónde termina el encabezado (con el buscador)

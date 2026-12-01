@@ -53,7 +53,7 @@ export default function SeguimientoPage() {
         <h1 className="font-sign font-bold text-[34px] leading-tight text-asfalto">{'Mis reportes'}</h1>
         <p className="text-[15px] text-asfalto-suave">{'Escribí el número que te dimos al reportar, o elegí uno de los que mandaste desde este teléfono.'}</p>
         <form onSubmit={(e) => { e.preventDefault(); void lookup(code); }} className="flex gap-2">
-          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder={'N\u00famero (ej: K7P3QX)'} maxLength={8}
+          <input aria-label="Número de seguimiento" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder={'N\u00famero (ej: K7P3QX)'} maxLength={8}
             className="flex-1 border border-vereda rounded-xl p-3 font-sign font-bold text-2xl tracking-[0.15em] uppercase text-asfalto" autoCapitalize="characters" />
           <button className="px-5 rounded-xl bg-asfalto text-white font-bold text-[15px]" disabled={loading}>{loading ? '\u2026' : 'Ver'}</button>
         </form>
@@ -74,7 +74,7 @@ export default function SeguimientoPage() {
                 {STEPS.map((s, i) => (
                   <li key={s} className="space-y-1">
                     <div className={`h-2 rounded-full ${i <= stepIndex ? (stepIndex === 3 ? 'bg-[#16a34a]' : 'bg-vial') : 'bg-vereda'}`} />
-                    <p className={`text-[12px] font-bold ${i <= stepIndex ? 'text-asfalto' : 'text-slate-400'}`}>{STEP_LABEL[s]}</p>
+                    <p className={`text-[12px] font-bold ${i <= stepIndex ? 'text-asfalto' : 'text-slate-500'}`}>{STEP_LABEL[s]}</p>
                   </li>
                 ))}
               </ol>

@@ -17,7 +17,7 @@ export default function SignalHistoryLine({ signalId }: { signalId: string }) {
   }, [signalId]);
 
   const h = history?.id === signalId ? history.data : null;
-  if (!h) return <p className="text-[13px] text-slate-400">{'Cargando historial…'}</p>;
+  if (!h) return <p className="text-[13px] text-slate-500">{'Cargando historial…'}</p>;
 
   if (h.failures === 0) {
     return <p className="text-[13px] text-[#15803d] font-semibold">{'Sin fallas reportadas en los últimos 3 meses'}</p>;

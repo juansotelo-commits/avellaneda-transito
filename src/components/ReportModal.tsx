@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { useDialog } from '@/hooks/useDialog';
 import { type IncidentType } from '@/types/traffic';
 import { saveMyReport } from '@/lib/my-reports';
 
@@ -67,6 +68,12 @@ export default function ReportModal({
   const [duplicate, setDuplicate] = useState<{ id: string; type: IncidentType; addressLabel: string | null; reportedAt: string; confirmations: number; trackingCode: string | null; agoMin: number } | null>(null);
   // true = se sumó una confirmación a un reporte existente (cambia el texto de la pantalla final).
   const [confirmedExisting, setConfirmedExisting] = useState(false);
+
+  // Accesibilidad: foco adentro al abrir y en cada pantalla, Escape cierra, Tab no se escapa.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const screen = sentCode !== null ? 'sent' : duplicate ? 'dup' : 'form';
+  const closeAll = () => { setSentCode(null); setConfirmedExisting(false); setDuplicate(null); onClose(); };
+  useDialog(dialogRef, { open, onClose: closeAll, focusKey: screen });
 
   if (!open) return null;
 
@@ -143,11 +150,11 @@ export default function ReportModal({
   if (sentCode !== null) {
     const closeSent = () => { setSentCode(null); setConfirmedExisting(false); onClose(); };
     return (
-      <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div role="dialog" aria-labelledby="sent-title" className="ficha bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="sent-title" className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div className="ficha bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
           <div className="placa px-5 py-4">
             <p className="text-white/70 text-sm">{type ? LABEL[type] : 'Reporte'}{addressLabel ? `, ${addressLabel}` : ''}</p>
-            <h2 id="sent-title" className="font-sign font-bold text-[28px] leading-tight">{confirmedExisting ? 'Confirmación sumada' : 'Reporte enviado'}</h2>
+            <h2 id="sent-title" tabIndex={-1} className="outline-none font-sign font-bold text-[28px] leading-tight">{confirmedExisting ? 'Confirmación sumada' : 'Reporte enviado'}</h2>
           </div>
           <div className="p-5 space-y-4">
             <p className="text-[15px] text-asfalto">
@@ -169,11 +176,11 @@ export default function ReportModal({
     const ago = duplicate.agoMin;
     const agoText = ago < 60 ? `hace ${ago} min` : `hace ${Math.round(ago / 60)} h`;
     return (
-      <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div role="dialog" aria-labelledby="dup-title" className="ficha bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="dup-title" className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div className="ficha bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
           <div className="cinta-aviso h-2" aria-hidden="true" />
           <div className="p-5 space-y-4">
-            <h2 id="dup-title" className="font-sign font-bold text-[28px] leading-tight text-asfalto">{'Ya lo reportaron'}</h2>
+            <h2 id="dup-title" tabIndex={-1} className="outline-none font-sign font-bold text-[28px] leading-tight text-asfalto">{'Ya lo reportaron'}</h2>
             <div className="rounded-xl bg-vereda/60 px-4 py-3">
               <p className="font-bold text-[16px] text-asfalto">{LABEL[duplicate.type] ?? 'Reporte'}{duplicate.addressLabel ? `, ${duplicate.addressLabel}` : ''}</p>
               <p className="text-[14px] text-asfalto-suave">
@@ -199,12 +206,12 @@ export default function ReportModal({
   const groups = presetSignal ? GROUPS.filter((g) => g.signal) : GROUPS;
 
   return (
-    <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <form onSubmit={handleSubmit} aria-labelledby="report-title"
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="report-title" className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <form onSubmit={handleSubmit}
         className="ficha bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="sticky top-0 bg-white z-10 px-5 pt-4 pb-3 border-b border-vereda flex items-start justify-between gap-3">
           <div>
-            <h2 id="report-title" className="font-sign font-bold text-[28px] leading-tight text-asfalto">{'¿Qué pasa?'}</h2>
+            <h2 id="report-title" tabIndex={-1} className="outline-none font-sign font-bold text-[28px] leading-tight text-asfalto">{'¿Qué pasa?'}</h2>
             {presetSignal && <p className="text-[13px] text-asfalto-suave">{`Semáforo de ${presetSignal.intersection}`}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -mr-2 rounded-xl text-slate-500 hover:bg-vereda">{'✕'}</button>
@@ -238,11 +245,11 @@ export default function ReportModal({
               </p>
               <button type="button" onClick={onRequestMapPick} className="px-3 py-1.5 rounded-lg bg-vereda text-asfalto text-[13px] font-bold shrink-0">{'Cambiar en el mapa'}</button>
             </div>
-            <input type="text" placeholder={'Esquina o referencia (ej: Mitre y Alsina)'} value={addressLabel} onChange={(e) => setAddressLabel(e.target.value)}
+            <input type="text" aria-label="Esquina o referencia" placeholder={'Esquina o referencia (ej: Mitre y Alsina)'} value={addressLabel} onChange={(e) => setAddressLabel(e.target.value)}
               className="w-full border border-vereda rounded-lg p-2.5 text-[15px] text-asfalto placeholder:text-slate-500" />
           </div>
 
-          <textarea rows={2} maxLength={400} placeholder={'Algo más para contar (opcional). Ej: la mano a CABA está reducida.'}
+          <textarea rows={2} maxLength={400} aria-label="Algo más para contar (opcional)" placeholder={'Algo más para contar (opcional). Ej: la mano a CABA está reducida.'}
             value={description} onChange={(e) => setDescription(e.target.value)}
             className="w-full border border-vereda rounded-xl p-3 text-[15px] text-asfalto placeholder:text-slate-500" />
 

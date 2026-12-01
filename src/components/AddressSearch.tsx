@@ -120,7 +120,7 @@ export default function AddressSearch({ onSelect, onClear }: AddressSearchProps)
         />
         {status === 'loading' && query.trim().length >= 3 && <span className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-asfalto animate-spin shrink-0" aria-label="Buscando" />}
         {query && (
-          <button type="button" onClick={clear} aria-label={'Borrar búsqueda'} className="text-slate-400 hover:text-slate-700 font-bold text-sm shrink-0">{'✕'}</button>
+          <button type="button" onClick={clear} aria-label={'Borrar búsqueda'} className="text-slate-500 hover:text-slate-700 font-bold text-sm shrink-0">{'✕'}</button>
         )}
       </div>
       {showList && (

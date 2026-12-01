@@ -57,7 +57,7 @@ export default function MyZone({ incidents, signals, live, searchPlace, userLoca
     <div className="pointer-events-auto space-y-2">
       <div className="flex gap-2 items-stretch">
         <div className="flex-1 min-w-0">{search}</div>
-        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`Mi zona${places.length ? `, ${places.length} lugares guardados` : ''}`}
+        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`Mi zona${places.length ? `, ${places.length} lugares guardados` : ''}${withIssues.length ? ', hay novedades cerca' : ''}`}
           className={`relative w-12 shrink-0 rounded-2xl shadow-lg border flex items-center justify-center ${open ? 'bg-asfalto border-asfalto text-vial' : 'bg-white border-vereda text-asfalto'}`}>
           <svg viewBox="0 0 24 24" className="w-6 h-6" fill={places.length ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
             <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8L12 3Z" />
