@@ -8,6 +8,7 @@ import { findIntersection, nearestCorridorCode, type GeorefMatch } from '@/lib/g
 import { lineLengthMeters, type ParkingDTO } from '@/lib/parking';
 import { BRAND } from '@/lib/brand';
 import Inbox from '@/components/admin/Inbox';
+import Dashboard from '@/components/admin/Dashboard';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -20,7 +21,7 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<IncidentDTO[]>([]);
   const [signals, setSignals] = useState<SignalDTO[]>([]);
-  const [stats, setStats] = useState<Record<string, number> | null>(null);
+  const [, setStats] = useState<Record<string, number> | null>(null);
   // Corte: se busca la dirección y la ubicación se completa sola (antes había un valor fijo,
   // y un código de avenida inexistente como valor inicial).
   const [cutCorridor, setCutCorridor] = useState<string>('');
@@ -267,19 +268,7 @@ export default function AdminPage() {
         <h1 className="text-2xl font-black text-slate-900">{`Centro de Control \u00b7 ${BRAND.name}`}</h1>
         <Link href="/" className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Ver mapa en vivo</Link>
       </div>
-      {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
-          {Object.entries({
-            'Total reportes': stats.totalReports, Activos: stats.activeReports, Verificados: stats.verifiedReports,
-            Resueltos: stats.resolvedReports, 'Sem\u00e1foros': stats.totalSignals, 'Sem\u00e1f. con falla': stats.brokenSignals,
-          }).map(([label, val]) => (
-            <div key={label} className="bg-white rounded-xl p-3 border border-slate-200">
-              <p className="text-xs text-slate-500 font-bold">{label}</p>
-              <p className="text-2xl font-black text-slate-900">{val}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      <Dashboard />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <form onSubmit={createCut} className="bg-white p-4 rounded-2xl border space-y-3">
           <h2 className="font-black text-slate-900">Cargar corte manual</h2>
