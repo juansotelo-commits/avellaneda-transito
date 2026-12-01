@@ -53,10 +53,11 @@ export function barrioStatuses(data: { incidents: IncidentDTO[]; signals: Signal
     });
     const broken = data.signals.filter((s) => ['APAGADO', 'TILDADO', 'IRREGULAR'].includes(s.status) && inside(s.lng, s.lat));
     const cuts = incidents.filter((i) => CUT_TYPES.has(i.type)).length + live.filter((l) => l.kind === 'CORTE').length;
-    const severe = incidents.filter((i) => SEVERE_TYPES.has(i.type)).length + live.filter((l) => l.kind === 'ACCIDENTE' || l.severity >= 3).length;
-    const slow = live.filter((l) => l.kind === 'EMBOTELLAMIENTO' && l.severity < 3).length;
+    // Mismo criterio que el resumen general: las demoras de TomTom son "tránsito lento", los accidentes van aparte.
+    const severe = incidents.filter((i) => SEVERE_TYPES.has(i.type)).length + live.filter((l) => l.kind === 'ACCIDENTE').length;
+    const slow = live.filter((l) => l.kind === 'EMBOTELLAMIENTO').length;
     const other = incidents.filter((i) => !CUT_TYPES.has(i.type) && !SEVERE_TYPES.has(i.type)).length
-      + live.filter((l) => !['CORTE', 'ACCIDENTE', 'EMBOTELLAMIENTO'].includes(l.kind) && l.severity < 3).length;
+      + live.filter((l) => !['CORTE', 'ACCIDENTE', 'EMBOTELLAMIENTO'].includes(l.kind)).length;
 
     const level: BarrioLevel = cuts + severe >= 2 ? 'CRITICO'
       : cuts + severe === 1 ? 'COMPLICADO'
