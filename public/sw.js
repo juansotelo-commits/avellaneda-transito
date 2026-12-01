@@ -1,9 +1,10 @@
 // Transitando: funcionamiento sin conexión.
-// - Archivos de la app (con nombre único por versión): se guardan y se usan desde el teléfono.
+// - Archivos de la app con nombre único por versión: se guardan y se usan desde el teléfono.
+// - Íconos y archivos de nombre fijo: internet primero, copia guardada si no hay señal.
 // - Páginas y datos del mapa: siempre se piden a internet primero; si no hay señal, se usa la última copia.
 // - Mapa base (CARTO): se guardan las partes ya vistas, con un límite.
 // - Nunca se guardan el Admin, los reportes, los votos ni el seguimiento.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC = `transitando-static-${VERSION}`;
 const PAGES = `transitando-pages-${VERSION}`;
 const DATA = `transitando-data-${VERSION}`;
@@ -67,8 +68,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     const path = url.pathname;
     if (path.startsWith('/admin') || path.startsWith('/api/admin') || path.startsWith('/api/seguimiento') || path.startsWith('/api/photos')) return;
-    if (path.startsWith('/_next/static/') || path.startsWith('/icons/') || path === '/icon.svg' || path === '/maplibre-gl-worker.mjs') {
+    // Archivos con nombre único por versión: nunca cambian, se usan desde el teléfono.
+    if (path.startsWith('/_next/static/')) {
       event.respondWith(cacheFirst(request));
+      return;
+    }
+    // Íconos y archivos de nombre fijo: pueden cambiar (por ejemplo, un logo nuevo), van por internet primero.
+    if (path.startsWith('/icons/') || path.startsWith('/icon.svg') || path.startsWith('/apple-icon') || path === '/maplibre-gl-worker.mjs') {
+      event.respondWith(networkFirst(request, STATIC, request));
       return;
     }
     if (path === '/api/overview' || path === '/api/live-traffic' || path === '/api/parking') {
