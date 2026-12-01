@@ -38,12 +38,26 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
             <label className="block text-[13px] font-semibold text-asfalto-suave">
               {'Salgo desde'}
               <select value={origin} onChange={(e) => setOrigin(e.target.value)} className={selectCls}>
-                <option value="avellaneda-centro">Avellaneda Centro / Crucecita</option>
-                <option value="pineyro">{'Pi\u00f1eyro / Gerli'}</option>
-                <option value="dock-sud">Dock Sud / Isla Maciel</option>
-                <option value="sarandi">{'Sarand\u00ed'}</option>
-                <option value="villa-dominico">{'Villa Dom\u00ednico'}</option>
-                <option value="wilde">Wilde</option>
+                <optgroup label="Avellaneda">
+                  <option value="avellaneda-centro">Avellaneda Centro / Crucecita</option>
+                  <option value="pineyro">{'Pi\u00f1eyro / Gerli'}</option>
+                  <option value="dock-sud">Dock Sud / Isla Maciel</option>
+                  <option value="sarandi">{'Sarand\u00ed'}</option>
+                  <option value="villa-dominico">{'Villa Dom\u00ednico'}</option>
+                  <option value="wilde">Wilde</option>
+                </optgroup>
+                <optgroup label="Lanús">
+                  <option value="lanus-este">{'Lan\u00fas Este'}</option>
+                  <option value="lanus-oeste">{'Lan\u00fas Oeste'}</option>
+                  <option value="valentin-alsina">{'Valent\u00edn Alsina'}</option>
+                  <option value="remedios-escalada">Remedios de Escalada</option>
+                </optgroup>
+                <optgroup label="Quilmes">
+                  <option value="quilmes-centro">Quilmes Centro</option>
+                  <option value="bernal">Bernal</option>
+                  <option value="ezpeleta">Ezpeleta</option>
+                  <option value="solano">{'San Francisco Solano'}</option>
+                </optgroup>
               </select>
             </label>
             <label className="block text-[13px] font-semibold text-asfalto-suave">

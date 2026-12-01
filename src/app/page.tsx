@@ -14,6 +14,7 @@ import SignalHistoryLine from '@/components/SignalHistoryLine';
 import MyZone from '@/components/MyZone';
 import AppHeader from '@/components/AppHeader';
 import NewsList from '@/components/NewsList';
+import { COVERAGE_LABEL } from '@/lib/coverage';
 import { barrioAt, type BarrioStatus } from '@/lib/barrios';
 import LayersMenu from '@/components/LayersMenu';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
@@ -57,7 +58,7 @@ export default function HomePage() {
   const [live, setLive] = useState<LiveTrafficResponse | null>(null);
   const [showLive, setShowLive] = useState(true);
   const [showNews, setShowNews] = useState(false);
-  // Si el mapa se mueve fuera de Avellaneda, se avisa que ahí todavía no hay datos.
+  // Si el mapa se mueve fuera de la zona cubierta, se avisa que ahí todavía no hay datos.
   const [outsideCoverage, setOutsideCoverage] = useState(false);
   const [parking, setParking] = useState<ParkingDTO[]>([]);
   const [showParking, setShowParking] = useState(true);
@@ -237,7 +238,7 @@ export default function HomePage() {
       />
       {outsideCoverage && !selectedSignal && !selectedIncident && (
         <p role="status" className="absolute bottom-[9.25rem] left-1/2 -translate-x-1/2 z-20 w-max max-w-[calc(100vw-7.5rem)] rounded-xl bg-asfalto text-white px-3.5 py-2 text-[13px] shadow-lg text-center">
-          <span className="font-bold text-vial">{'Por ahora la app cubre Avellaneda. '}</span>
+          <span className="font-bold text-vial">{`Por ahora la app cubre ${COVERAGE_LABEL}. `}</span>
           {'Acá no hay datos de semáforos ni reportes.'}
         </p>
       )}

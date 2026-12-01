@@ -1,4 +1,5 @@
 // Tramos de "prohibido estacionar": validación compartida por la API y el Admin.
+import { inCoverageBox } from '@/lib/coverage';
 
 // Color de las líneas punteadas en el mapa y en las referencias.
 export const PARKING_COLOR = '#be123c';
@@ -8,10 +9,8 @@ export interface ParkingDTO {
   schedule: string | null; notes: string | null; coordinates: [number, number][]; sourceType: string;
 }
 
-// Mismo recuadro que los reportes y semáforos: Avellaneda y alrededores.
-export function inAvellanedaBox(lng: number, lat: number): boolean {
-  return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -34.76 && lat <= -34.61 && lng >= -58.43 && lng <= -58.27;
-}
+// Mismo recuadro que los reportes y semáforos: la zona cubierta.
+export const inAvellanedaBox = inCoverageBox;
 
 export function lineLengthMeters(coords: [number, number][]): number {
   let total = 0;

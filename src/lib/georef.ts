@@ -1,4 +1,5 @@
 import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
+import { PARTIDOS } from '@/lib/coverage';
 
 /**
  * Búsqueda de esquinas con Georef (API oficial de normalización de direcciones, datos.gob.ar).
@@ -35,16 +36,25 @@ function score(query: string, label: string): number {
 
 export async function findIntersection(text: string, signal?: AbortSignal): Promise<GeorefMatch[]> {
   const query = cleanIntersection(text);
-  const params = new URLSearchParams({
-    direccion: query, departamento: 'Avellaneda', provincia: 'Buenos Aires', max: '5',
-  });
-  const res = await fetch(`https://apis.datos.gob.ar/georef/api/direcciones?${params}`, { signal });
-  if (!res.ok) throw new Error(`Georef respondió ${res.status}`);
-  const body: { direcciones?: { nomenclatura: string; ubicacion: { lat: number | null; lon: number | null } }[] } = await res.json();
-  return (body.direcciones ?? [])
-    .filter((d) => d.ubicacion.lat !== null && d.ubicacion.lon !== null)
-    .map((d) => ({
-      label: d.nomenclatura.replace(/, Avellaneda, Buenos Aires$/, ''),
+  // Se busca en cada partido de la zona cubierta (Georef busca de a un partido) y se juntan los resultados.
+  type Dir = { nomenclatura: string; ubicacion: { lat: number | null; lon: number | null } };
+  const settled = await Promise.allSettled(PARTIDOS.map(async (p) => {
+    const params = new URLSearchParams({ direccion: query, departamento: p.name, provincia: 'Buenos Aires', max: '5' });
+    const res = await fetch(`https://apis.datos.gob.ar/georef/api/direcciones?${params}`, { signal });
+    if (!res.ok) throw new Error(`Georef respondió ${res.status}`);
+    const body: { direcciones?: Dir[] } = await res.json();
+    return (body.direcciones ?? []).map((d) => ({ d, partido: p.name }));
+  }));
+  // Si falla un partido, se muestran los resultados de los demás; si fallan todos, es un error.
+  const ok = settled.filter((r): r is PromiseFulfilledResult<{ d: Dir; partido: string }[]> => r.status === 'fulfilled');
+  if (!ok.length) throw new Error('Georef no respondió');
+  const lists = ok.map((r) => r.value);
+  const multi = PARTIDOS.length > 1;
+  return lists.flat()
+    .filter(({ d }) => d.ubicacion.lat !== null && d.ubicacion.lon !== null)
+    .map(({ d, partido }) => ({
+      // "Mitre y Alsina (Avellaneda)": con varios partidos, se aclara de cuál es.
+      label: d.nomenclatura.replace(/, [^,]+, Buenos Aires$/, '') + (multi ? ` (${partido})` : ''),
       lat: +Number(d.ubicacion.lat).toFixed(5), lng: +Number(d.ubicacion.lon).toFixed(5),
     }))
     // Primero la que tiene exactamente las palabras escritas ("Italia" antes que "Bv. de los Italianos").

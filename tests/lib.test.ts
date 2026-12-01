@@ -221,8 +221,12 @@ describe('cortes que se repiten', async () => {
 
 describe('estado por barrio', async () => {
   const { barrioAt, barrioStatuses, BARRIOS } = await import('@/lib/barrios');
-  it('reconoce las 7 localidades por su ubicación', () => {
-    expect(BARRIOS).toHaveLength(7);
+  it('reconoce las localidades de los tres partidos por su ubicación', () => {
+    expect(BARRIOS).toHaveLength(22);
+    expect(barrioAt(-58.375, -34.712)?.name).toBe('Lanús Este');
+    expect(barrioAt(-58.396, -34.706)?.name).toBe('Lanús Oeste');
+    expect(barrioAt(-58.2540, -34.7240)?.name).toBe('Quilmes');
+    expect(barrioAt(-58.2780, -34.7120)?.partido).toBe('Quilmes');
     expect(barrioAt(-58.3146, -34.6984)?.name).toBe('Wilde');
     expect(barrioAt(-58.3471, -34.6522)?.name).toBe('Dock Sud');
     expect(barrioAt(-58.3463, -34.6808)?.name).toBe('Sarandí');
@@ -235,7 +239,7 @@ describe('estado por barrio', async () => {
       reliability: 1, reportedAt: '', lastActivityAt: '' } as never;
     const out = barrioStatuses({ incidents: [cut], signals: [], live: [] });
     expect(out.find((b) => b.name === 'Wilde')).toMatchObject({ level: 'COMPLICADO', summary: '1 corte' });
-    expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(6);
+    expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(21);
   });
 });
 
@@ -262,5 +266,33 @@ describe('estado por barrio: huecos entre localidades', async () => {
       }
     }
     expect(checked).toBeGreaterThan(100);
+  });
+});
+
+describe('zona cubierta', async () => {
+  const { isInCoverage, partidoAt, COVERAGE_LABEL, inCoverageBox } = await import('@/lib/coverage');
+  it('cubre Avellaneda, Lanús y Quilmes, y nada más', () => {
+    expect(COVERAGE_LABEL).toBe('Avellaneda, Lanús y Quilmes');
+    expect(partidoAt(-58.3628, -34.6648)?.name).toBe('Avellaneda');
+    expect(partidoAt(-58.3960, -34.7060)?.name).toBe('Lanús');
+    expect(partidoAt(-58.2540, -34.7240)?.name).toBe('Quilmes');
+    expect(isInCoverage(-58.3816, -34.6037)).toBe(false); // Obelisco
+    expect(isInCoverage(-58.2030, -34.7700)).toBe(false); // Berazategui
+    expect(inCoverageBox(-58.2540, -34.7240)).toBe(true);
+  });
+});
+
+describe('Ir a CABA desde Lanús y Quilmes', async () => {
+  const { analyzeRoutesToCaba } = await import('@/lib/caba-router');
+  const run = (originZone: string, destinationZone: string) =>
+    analyzeRoutesToCaba({ originZone, destinationZone, incidents: [], signals: [], liveIncidents: [] });
+  it('desde Quilmes recomienda una ruta que sale de Quilmes', () => {
+    expect(run('quilmes-centro', 'centro').recommendedRoute).toContain('Calchaquí');
+  });
+  it('desde Valentín Alsina hacia el oeste recomienda el Puente Alsina', () => {
+    expect(run('valentin-alsina', 'oeste').recommendedRoute).toContain('Puente Alsina');
+  });
+  it('desde Lanús Este hacia el centro recomienda Yrigoyen y el Puente Pueyrredón', () => {
+    expect(run('lanus-este', 'centro').recommendedRoute).toContain('Yrigoyen (Lanús)');
   });
 });

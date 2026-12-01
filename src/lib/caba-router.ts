@@ -34,6 +34,28 @@ export const CABA_ROUTES: CabaRouteOption[] = [
     corridorCodes: ['AV_MITRE', 'PUENTE_PUEYRREDON_VIEJO'], accessBridge: 'Viejo Puente Pueyrredón',
     suitableOrigins: ['avellaneda-centro', 'pineyro', 'crucecita'],
     suitableDestinations: ['barracas', 'la-boca', 'constitucion'] },
+  // Desde Lanús
+  { id: 'ruta-lanus-alsina', name: 'Av. Remedios de Escalada → Puente Alsina → Av. Sáenz (Pompeya)',
+    corridorCodes: ['LN_REMEDIOS_ESCALADA'], accessBridge: 'Puente Alsina',
+    suitableOrigins: ['valentin-alsina', 'lanus-oeste', 'remedios-escalada'],
+    suitableDestinations: ['oeste', 'barracas', 'constitucion', 'centro'] },
+  { id: 'ruta-lanus-yrigoyen', name: 'Av. H. Yrigoyen (Lanús) → Av. H. Yrigoyen → Nuevo Puente Pueyrredón',
+    corridorCodes: ['LN_YRIGOYEN', 'AV_YRIGOYEN', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
+    suitableOrigins: ['lanus-este', 'lanus-oeste', 'remedios-escalada'],
+    suitableDestinations: ['centro', 'constitucion', 'norte', 'barracas'] },
+  { id: 'ruta-lanus-demonty', name: 'Valentín Alsina → Puente Ezequiel Demonty → Pompeya',
+    corridorCodes: ['PUENTE_DEMONTY'], accessBridge: 'Puente Ezequiel Demonty',
+    suitableOrigins: ['valentin-alsina', 'lanus-oeste'],
+    suitableDestinations: ['oeste', 'barracas'] },
+  // Desde Quilmes
+  { id: 'ruta-quilmes-autopista', name: 'Av. Calchaquí → Acceso Sudeste → Au. Buenos Aires–La Plata',
+    corridorCodes: ['QL_CALCHAQUI', 'ACCESO_SUDESTE', 'AU_BSAS_LA_PLATA'], accessBridge: 'Autopista Bs. As.–La Plata',
+    suitableOrigins: ['quilmes-centro', 'bernal', 'solano', 'ezpeleta'],
+    suitableDestinations: ['centro', 'puerto-madero', 'norte', 'la-boca'] },
+  { id: 'ruta-quilmes-mitre', name: 'Camino Gral. Belgrano → Av. Mitre → Nuevo Puente Pueyrredón',
+    corridorCodes: ['QL_CAMINO_BELGRANO', 'AV_MITRE', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
+    suitableOrigins: ['bernal', 'quilmes-centro', 'solano'],
+    suitableDestinations: ['constitucion', 'barracas', 'centro'] },
 ];
 
 export interface CabaAnalysisResult {

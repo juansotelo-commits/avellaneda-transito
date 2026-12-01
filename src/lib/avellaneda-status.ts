@@ -1,5 +1,5 @@
 import type { CorridorDTO, IncidentDTO, LiveIncidentDTO, OverallStatus } from '@/types/traffic';
-import { liveIncidentInAvellaneda } from '@/lib/avellaneda-area';
+import { liveIncidentInCoverage } from '@/lib/coverage';
 
 const CITIZEN_CUT_TYPES = new Set(['CALLE_CORTADA', 'AVENIDA_CORTADA']);
 
@@ -23,7 +23,7 @@ export function computeAvellanedaAhora(
   const citizenCuts = citizenIncidents.filter((i) => CITIZEN_CUT_TYPES.has(i.type)).length;
   const criticalCorridors = corridors.filter((c) => c.status === 'CRITICO' || c.status === 'CORTADO').length;
 
-  const local = liveIncidents ? liveIncidents.filter(liveIncidentInAvellaneda) : [];
+  const local = liveIncidents ? liveIncidents.filter(liveIncidentInCoverage) : [];
   const liveCuts = local.filter((i) => i.kind === 'CORTE').length;
   const liveJams = local.filter((i) => i.kind === 'EMBOTELLAMIENTO').length;
   const liveSevere = local.filter((i) => (i.kind === 'EMBOTELLAMIENTO' && i.severity === 3) || i.kind === 'ACCIDENTE').length;

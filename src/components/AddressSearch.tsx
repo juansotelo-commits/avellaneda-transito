@@ -18,7 +18,7 @@ interface PhotonFeature {
 }
 
 // Avellaneda y alrededores (sur de CABA, Lanús, Quilmes): oeste, sur, este, norte.
-const SEARCH_BBOX = '-58.55,-34.80,-58.20,-34.55';
+const SEARCH_BBOX = '-58.55,-34.84,-58.15,-34.55';
 const BIAS = { lat: -34.6627, lng: -58.3656 };
 
 function toPlace(f: PhotonFeature): SearchPlace {

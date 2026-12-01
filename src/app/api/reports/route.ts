@@ -6,6 +6,7 @@ import { LIMITS, clientFingerprint, minutesAgo } from '@/lib/rate-limit';
 import { newTrackingCode } from '@/lib/work-status';
 import { parseDataUrl } from '@/lib/photos';
 import { findDuplicate } from '@/lib/duplicates';
+import { COVERAGE_BOX } from '@/lib/coverage';
 import { nearestCorridorCode } from '@/lib/georef';
 import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
 import type { IncidentType, SignalStatus } from '@/types/traffic';
@@ -16,8 +17,9 @@ const ReportSchema = z.object({
     'CALLE_CORTADA', 'AVENIDA_CORTADA', 'ACCIDENTE',
     'TRANSITO_DETENIDO', 'TRANSITO_INTENSO', 'OBRA', 'ANIEGO', 'OTRO',
   ]),
-  lat: z.number().min(-34.76).max(-34.61),
-  lng: z.number().min(-58.43).max(-58.27),
+  // Dentro del recuadro de la zona cubierta (Avellaneda, Lanús y Quilmes).
+  lat: z.number().min(COVERAGE_BOX.minLat).max(COVERAGE_BOX.maxLat),
+  lng: z.number().min(COVERAGE_BOX.minLng).max(COVERAGE_BOX.maxLng),
   description: z.string().max(400).optional(),
   addressLabel: z.string().max(150).optional(),
   corridorCode: z.string().optional(),

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRole, verifyAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { inCoverageBox } from '@/lib/coverage';
 import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
 import { describeRecurrence, isValidTime, occurrences, parseDays } from '@/lib/recurring';
 
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   const latN = Number(lat), lngN = Number(lng);
   if (!text) return NextResponse.json({ error: 'Falta el motivo del corte' }, { status: 400 });
   // Mismos límites que los reportes: Avellaneda y alrededores.
-  if (!Number.isFinite(latN) || !Number.isFinite(lngN) || latN < -34.76 || latN > -34.61 || lngN < -58.43 || lngN > -58.27) {
+  if (!inCoverageBox(lngN, latN)) {
     return NextResponse.json({ error: 'La ubicación falta o queda fuera de la zona que cubre la app' }, { status: 400 });
   }
   // El formulario viejo proponía siempre este punto; si llega, es que no se buscó la dirección.

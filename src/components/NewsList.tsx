@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { useDialog } from '@/hooks/useDialog';
-import { liveIncidentInAvellaneda } from '@/lib/avellaneda-area';
+import { liveIncidentInCoverage } from '@/lib/coverage';
 import { INCIDENT_LABELS, LIVE_KIND_LABELS, type IncidentDTO, type LiveIncidentDTO, type SignalDTO } from '@/types/traffic';
 
 // Lista de novedades: lo mismo que muestra el mapa, en texto. Es la forma de usar la app con lector
@@ -24,7 +24,7 @@ export default function NewsList({ open, onClose, incidents, signals, live, onSe
   if (!open) return null;
 
   const broken = signals.filter((s) => SIGNAL_TEXT[s.status]);
-  const liveHere = live.filter(liveIncidentInAvellaneda);
+  const liveHere = live.filter(liveIncidentInCoverage);
   const total = incidents.length + broken.length + liveHere.length;
   const Item = ({ title, detail, onClick }: { title: string; detail: string; onClick: () => void }) => (
     <li>

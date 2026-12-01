@@ -3,6 +3,7 @@ import {
   ADMIN_SIGNAL_FIXES, AVELLANEDA_CENTER, AVELLANEDA_CORRIDORS, DEFAULT_SIGNAL_POSITION, INITIAL_SIGNALS,
 } from '../src/lib/avellaneda-network';
 import { OSM_SIGNALS } from '../src/lib/osm-signals';
+import { OSM_SIGNALS_ZS } from '../src/lib/osm-signals-zs';
 import { SIGNAL_MERGES, SIGNAL_MOVES } from '../src/lib/signal-cleanup';
 import { OSM_PARKING } from '../src/lib/osm-parking';
 import { parseDataUrl } from '../src/lib/photos';
@@ -133,7 +134,9 @@ async function main() {
   const loadedOsm = new Set(existing.map((s) => s.externalApiId).filter(Boolean));
   const meters = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
     Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180));
-  const toCreate = OSM_SIGNALS.filter((s) =>
+  // Avellaneda, Lanús y Quilmes.
+  const allOsmSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS];
+  const toCreate = allOsmSignals.filter((s) =>
     !loadedOsm.has(`osm:${s.osmId}`) && !existing.some((e) => meters(e, s) < 50));
   if (toCreate.length) {
     await prisma.trafficSignal.createMany({
@@ -143,7 +146,7 @@ async function main() {
       })),
     });
   }
-  console.log(`Semáforos de OpenStreetMap agregados: ${toCreate.length} (de ${OSM_SIGNALS.length}).`);
+  console.log(`Semáforos de OpenStreetMap agregados: ${toCreate.length} (de ${allOsmSignals.length}).`);
   // Tramos con prohibido estacionar de OpenStreetMap: se agregan una sola vez cada uno.
   // Si se quitan desde Admin quedan ocultos (no se borran), así no vuelven a aparecer.
   const parkingResult = await prisma.parkingRestriction.createMany({

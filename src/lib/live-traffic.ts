@@ -1,4 +1,5 @@
 import type { LiveIncidentDTO, LiveIncidentKind, LiveTrafficResponse } from '@/types/traffic';
+import { COVERAGE_BOX } from '@/lib/coverage';
 
 /**
  * Incidentes de tránsito en vivo de TomTom (Traffic Incidents API v5).
@@ -7,7 +8,8 @@ import type { LiveIncidentDTO, LiveIncidentKind, LiveTrafficResponse } from '@/t
  */
 
 // Avellaneda y alrededores (sur de CABA hasta Pompeya, Lanús, Quilmes norte): oeste, sur, este, norte.
-const BBOX = '-58.42,-34.74,-58.25,-34.61';
+// Recuadro de la zona cubierta (Avellaneda, Lanús y Quilmes), más un margen para los accesos a CABA.
+const BBOX = [COVERAGE_BOX.minLng, COVERAGE_BOX.minLat, COVERAGE_BOX.maxLng, COVERAGE_BOX.maxLat + 0.01].map((v) => v.toFixed(3)).join(',');
 const FIELDS =
   '{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,' +
   'events{description,code},startTime,from,to,length,delay}}}';

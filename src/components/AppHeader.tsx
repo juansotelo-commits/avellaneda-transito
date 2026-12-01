@@ -27,9 +27,14 @@ const LEVEL_ORDER: Record<string, number> = { CRITICO: 0, COMPLICADO: 1, MODERAD
 export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBarrio = null, onFocusBarrio, onOpenNews }: Props) {
   const [menu, setMenu] = useState(false);
   const [showBarrios, setShowBarrios] = useState(false);
-  // El barrio del vecino primero; después, de peor a mejor.
-  const sortedBarrios = [...barrios].sort((a, b) =>
-    Number(b.name === userBarrio) - Number(a.name === userBarrio) || LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.name.localeCompare(b.name, 'es'));
+  // Agrupados por partido (el del vecino primero) y, dentro de cada uno, de peor a mejor.
+  const byLevel = (a: BarrioStatus, b: BarrioStatus) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.name.localeCompare(b.name, 'es');
+  const userPartido = barrios.find((b) => b.name === userBarrio)?.partido;
+  const partidos = [...new Set(barrios.map((b) => b.partido))].sort((a, b) => Number(b === userPartido) - Number(a === userPartido));
+  const groups = partidos.map((p) => ({
+    partido: p,
+    items: barrios.filter((b) => b.partido === p).sort((a, b) => Number(b.name === userBarrio) - Number(a.name === userBarrio) || byLevel(a, b)),
+  }));
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -97,8 +102,12 @@ export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBar
         </div>
       </div>
       {showBarrios && (
-        <ul className="border-t border-vereda max-h-[40vh] overflow-y-auto">
-          {sortedBarrios.map((b) => (
+        <div className="border-t border-vereda max-h-[45vh] overflow-y-auto">
+          {groups.map((g) => (
+          <section key={g.partido} aria-label={g.partido}>
+          <h2 className="sticky top-0 bg-vereda/90 backdrop-blur px-3.5 py-1 text-[12px] font-bold text-asfalto-suave">{g.partido}</h2>
+          <ul>
+          {g.items.map((b) => (
             <li key={b.name}>
               <button onClick={() => { onFocusBarrio?.(b); setShowBarrios(false); }}
                 className="w-full text-left px-3.5 py-2 flex items-start gap-2 hover:bg-vereda/50 border-b border-vereda last:border-0">
@@ -115,7 +124,10 @@ export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBar
               </button>
             </li>
           ))}
-        </ul>
+          </ul>
+          </section>
+          ))}
+        </div>
       )}
     </div>
   );

@@ -8,7 +8,7 @@ const withWorker = maplibregl as unknown as { setWorkerUrl?: (url: string) => vo
 if (typeof window !== 'undefined' && withWorker.setWorkerUrl) withWorker.setWorkerUrl('/maplibre-gl-worker.mjs');
 import { INCIDENT_LABELS, LIVE_KIND_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveIncidentDTO, type SignalDTO } from '@/types/traffic';
 import { AVELLANEDA_CENTER } from '@/lib/avellaneda-network';
-import { AVELLANEDA_BOUNDARY, isInAvellaneda } from '@/lib/avellaneda-area';
+import { PARTIDOS, isInCoverage } from '@/lib/coverage';
 import { PARKING_COLOR, type ParkingDTO } from '@/lib/parking';
 
 interface TrafficMapProps {
@@ -167,18 +167,18 @@ export default function TrafficMap({
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('load', () => {
       // Zona que cubre la app: afuera, el mapa apenas más gris; el límite, con una línea punteada fina.
-      const ring = [...AVELLANEDA_BOUNDARY, AVELLANEDA_BOUNDARY[0]];
+      const rings = PARTIDOS.map((p) => [...p.ring, p.ring[0]]);
       map.addSource('coverage', { type: 'geojson', data: {
         type: 'FeatureCollection', features: [
-          { type: 'Feature', properties: { kind: 'mask' }, geometry: { type: 'Polygon', coordinates: [[[-59.5, -35.5], [-57.0, -35.5], [-57.0, -34.0], [-59.5, -34.0], [-59.5, -35.5]], ring] } },
-          { type: 'Feature', properties: { kind: 'edge' }, geometry: { type: 'LineString', coordinates: ring } },
+          { type: 'Feature', properties: { kind: 'mask' }, geometry: { type: 'Polygon', coordinates: [[[-59.5, -35.5], [-57.0, -35.5], [-57.0, -34.0], [-59.5, -34.0], [-59.5, -35.5]], ...rings] } },
+          ...rings.map((ring): GeoJSON.Feature => ({ type: 'Feature', properties: { kind: 'edge' }, geometry: { type: 'LineString', coordinates: ring } })),
         ],
       } });
       map.addLayer({ id: 'coverage-mask', type: 'fill', source: 'coverage', filter: ['==', ['get', 'kind'], 'mask'],
         paint: { 'fill-color': '#111214', 'fill-opacity': 0.07 } });
       map.addLayer({ id: 'coverage-edge', type: 'line', source: 'coverage', filter: ['==', ['get', 'kind'], 'edge'],
         paint: { 'line-color': '#111214', 'line-opacity': 0.45, 'line-width': 1.5, 'line-dasharray': [3, 2] } });
-      const reportCoverage = () => { const c = map.getCenter(); onCoverageRef.current?.(isInAvellaneda(c.lng, c.lat)); };
+      const reportCoverage = () => { const c = map.getCenter(); onCoverageRef.current?.(isInCoverage(c.lng, c.lat)); };
       map.on('moveend', reportCoverage);
       reportCoverage();
 
