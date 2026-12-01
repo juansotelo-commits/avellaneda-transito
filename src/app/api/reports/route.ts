@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
     // Solo lo necesario: no se devuelven datos internos como la huella de la conexión.
     return NextResponse.json({ incident: { id: created.id, type: created.type, trackingCode: created.trackingCode } }, { status: 201 });
   } catch (err) {
-    if (err instanceof z.ZodError) return NextResponse.json({ error: 'Ubicaci\u00f3n fuera de Avellaneda o datos inv\u00e1lidos', details: err.issues }, { status: 400 });
+    if (err instanceof z.ZodError) return NextResponse.json({ error: 'La ubicaci\u00f3n queda fuera de la zona que cubre la app, o faltan datos', details: err.issues }, { status: 400 });
     return NextResponse.json({ error: 'Error interno al guardar reporte' }, { status: 500 });
   }
 }

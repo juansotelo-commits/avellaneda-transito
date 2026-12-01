@@ -127,7 +127,7 @@ export default function AddressSearch({ onSelect, onClear }: AddressSearchProps)
         <ul id="address-search-results" role="listbox"
           className="absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-72 overflow-y-auto z-40">
           {status === 'error' && <li className="px-4 py-3 text-xs text-slate-500">{'No pudimos buscar ahora. Probá de nuevo en un momento.'}</li>}
-          {status === 'empty' && <li className="px-4 py-3 text-xs text-slate-500">Sin resultados en Avellaneda y alrededores.</li>}
+          {status === 'empty' && <li className="px-4 py-3 text-xs text-slate-500">Sin resultados en la zona.</li>}
           {results.map((place, i) => (
             <li key={`${place.lat},${place.lng},${i}`} role="option" aria-selected={i === active}>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(place)} onMouseEnter={() => setActive(i)}

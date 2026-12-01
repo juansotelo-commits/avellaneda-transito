@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!street) return NextResponse.json({ error: 'Falta la calle' }, { status: 400 });
   const coords = parseParkingCoordinates(body.coordinates);
   if (!coords) {
-    return NextResponse.json({ error: 'El tramo no es válido: buscá las dos esquinas (dentro de Avellaneda, hasta 3 km).' }, { status: 400 });
+    return NextResponse.json({ error: 'El tramo no es válido: buscá las dos esquinas (dentro de la zona, hasta 3 km).' }, { status: 400 });
   }
   const muni = await prisma.municipality.findUnique({ where: { slug: 'avellaneda' } });
   if (!muni) return NextResponse.json({ error: 'Sin municipio' }, { status: 500 });

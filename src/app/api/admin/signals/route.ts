@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (!name) return NextResponse.json({ error: 'Falta el nombre de la intersección' }, { status: 400 });
   // Mismos límites que los reportes: Avellaneda y alrededores.
   if (!Number.isFinite(latN) || !Number.isFinite(lngN) || latN < -34.76 || latN > -34.61 || lngN < -58.43 || lngN > -58.27) {
-    return NextResponse.json({ error: 'La ubicación falta o queda fuera de Avellaneda' }, { status: 400 });
+    return NextResponse.json({ error: 'La ubicación falta o queda fuera de la zona que cubre la app' }, { status: 400 });
   }
   // El formulario viejo proponía siempre este punto; si llega, es que no se buscó la esquina.
   if (Math.abs(latN - DEFAULT_SIGNAL_POSITION.lat) < 1e-4 && Math.abs(lngN - DEFAULT_SIGNAL_POSITION.lng) < 1e-4) {

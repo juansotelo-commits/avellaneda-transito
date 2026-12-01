@@ -49,8 +49,8 @@ export function computeAvellanedaAhora(
     citizenIncidents.length > 0 ? plural(citizenIncidents.length, 'reporte de vecinos', 'reportes de vecinos') : null,
   ].filter(Boolean);
   const summary = parts.length
-    ? `En Avellaneda: ${parts.join(' · ')}.`
-    : 'Sin cortes ni demoras en Avellaneda.';
+    ? `Ahora: ${parts.join(' · ')}.`
+    : 'Sin cortes ni demoras por ahora.';
 
   return {
     status, label, emoji, summary,
