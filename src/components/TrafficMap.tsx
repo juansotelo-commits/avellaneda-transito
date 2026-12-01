@@ -161,7 +161,7 @@ export default function TrafficMap({
       container: containerRef.current,
       style: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
       // Abre en el partido del vecino (si ya lo conocemos) o mostrando toda la zona.
-      bounds: initialBounds(), fitBoundsOptions: { padding: 24 },
+      bounds: initialBounds(), fitBoundsOptions: { padding: { top: 190, bottom: 90, left: 16, right: 16 } },
       minZoom: 10.5, maxZoom: 18,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
