@@ -272,12 +272,12 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-vereda/40 p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
-      <div className="placa rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white border border-vereda shadow-sm rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 leading-tight">
-          <LogoMark size={46} />
+          <LogoMark bare size={50} />
           <div>
-          <h1 className="font-sign font-bold text-[30px]">{BRAND.shortName}</h1>
-          <p className="text-[14px] text-white/75">{`Centro de control, ${BRAND.city}`}</p>
+          <h1 className="font-sign font-bold text-[30px] text-asfalto">{BRAND.shortName}</h1>
+          <p className="text-[14px] text-asfalto-suave">{`Centro de control, ${BRAND.city}`}</p>
           </div>
         </div>
         <Link href="/" className="px-4 py-2.5 rounded-xl bg-vial text-asfalto text-[15px] font-bold">{'Ver el mapa'}</Link>

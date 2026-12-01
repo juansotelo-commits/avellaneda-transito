@@ -50,12 +50,12 @@ const CONTENTS = [
 export default function AdminHelpPage() {
   return (
     <main className="min-h-dvh bg-white">
-      <div className="placa">
+      <div className="bg-white border-b border-vereda">
         <div className="max-w-3xl mx-auto px-5 py-6 flex items-center gap-3">
-          <LogoMark size={48} />
+          <LogoMark bare size={52} />
           <div className="leading-tight">
-            <h1 className="font-sign font-bold text-[32px]">{'Guía de uso del Admin'}</h1>
-            <p className="text-[15px] text-white/75">{`${BRAND.name}: lo que hace falta saber para el trabajo de todos los días`}</p>
+            <h1 className="font-sign font-bold text-[32px] text-asfalto">{'Guía de uso del Admin'}</h1>
+            <p className="text-[15px] text-asfalto-suave">{`${BRAND.name}: lo que hace falta saber para el trabajo de todos los días`}</p>
           </div>
         </div>
       </div>

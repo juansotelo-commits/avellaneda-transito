@@ -35,16 +35,16 @@ export default function AppHeader({ status, liveUpdatedAt }: Props) {
     : null;
 
   return (
-    <div className="pointer-events-auto rounded-2xl shadow-lg bg-white overflow-visible">
-      <div className="placa rounded-t-2xl px-3.5 py-2.5 flex items-center gap-2.5">
-        <LogoMark size={40} />
+    <div className="pointer-events-auto rounded-2xl shadow-lg bg-white border border-vereda overflow-visible">
+      <div className="px-3 pt-2.5 pb-2 flex items-center gap-2 border-b border-vereda">
+        <LogoMark bare size={42} />
         <div className="min-w-0 flex-1 leading-none">
-          <p className="font-sign font-bold text-[26px] tracking-[0.01em]">{BRAND.shortName}</p>
-          <p className="text-[11px] text-white/70 mt-0.5">{BRAND.city}</p>
+          <p className="font-sign font-bold text-[26px] tracking-[0.01em] text-asfalto">{BRAND.shortName}</p>
+          <p className="text-[11px] text-asfalto-suave mt-0.5">{BRAND.city}</p>
         </div>
         <div className="relative" ref={menuRef}>
           <button onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-haspopup="menu" aria-label="Más opciones"
-            className="w-10 h-10 -mr-1 rounded-xl flex items-center justify-center text-white hover:bg-white/10">
+            className="w-10 h-10 -mr-1 rounded-xl flex items-center justify-center text-asfalto hover:bg-vereda/70">
             <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
