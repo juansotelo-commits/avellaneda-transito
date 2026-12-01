@@ -10,7 +10,7 @@ export const contentType = 'image/png';
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', background: '#262B30', display: 'flex', alignItems: 'center', padding: '0 90px', gap: 70 }}>
+      <div style={{ width: '100%', height: '100%', background: 'linear-gradient(180deg, #26262a 0%, #0b0b0c 55%, #000 100%)', display: 'flex', alignItems: 'center', padding: '0 90px', gap: 70 }}>
         <img src={logoDataUri()} width={300} height={300} alt="" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ fontSize: 84, fontWeight: 800, color: '#ffffff', lineHeight: 1 }}>{BRAND.shortName}</div>
