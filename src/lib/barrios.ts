@@ -1,5 +1,6 @@
 import type { IncidentDTO, LiveIncidentDTO, SignalDTO } from '@/types/traffic';
 import { inRing, partidoAt } from '@/lib/coverage';
+import { liveOnAvenue } from '@/lib/on-avenue';
 
 // Las localidades de Avellaneda, Lanús y Quilmes con su límite (OpenStreetMap, límites administrativos de nivel 8;
 // © colaboradores de OpenStreetMap, licencia ODbL), simplificado a ~12 m. Generado el 1/12/2026.
@@ -81,9 +82,15 @@ export function barrioStatuses(data: { incidents: IncidentDTO[]; signals: Signal
     const other = incidents.filter((i) => !CUT_TYPES.has(i.type) && !SEVERE_TYPES.has(i.type)).length
       + live.filter((l) => !['CORTE', 'ACCIDENTE', 'EMBOTELLAMIENTO'].includes(l.kind)).length;
 
-    const level: BarrioLevel = cuts + severe >= 2 ? 'CRITICO'
-      : cuts + severe === 1 ? 'COMPLICADO'
-      : slow + other + broken.length > 0 ? 'MODERADO' : 'NORMAL';
+    // Lo que define la gravedad: cortes en avenidas y accidentes o tránsito parado. Los cortes de calles
+    // chicas (frecuentes en los datos en vivo) suman, pero solo complican si son varios.
+    // Los cortes cargados por el Municipio o por vecinos cuentan siempre (son información confirmada);
+    // de los que informa TomTom, solo los que están sobre avenidas.
+    const avenueCuts = incidents.filter((i) => CUT_TYPES.has(i.type)).length
+      + live.filter((l) => l.kind === 'CORTE' && liveOnAvenue(l)).length;
+    const level: BarrioLevel = avenueCuts + severe >= 2 ? 'CRITICO'
+      : avenueCuts + severe === 1 || cuts >= 3 ? 'COMPLICADO'
+      : cuts + slow + other + broken.length > 0 ? 'MODERADO' : 'NORMAL';
     const parts = [
       cuts ? plural(cuts, 'corte', 'cortes') : null,
       severe ? plural(severe, 'accidente o tránsito parado', 'accidentes o tránsito parado') : null,

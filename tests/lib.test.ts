@@ -296,3 +296,28 @@ describe('Ir a CABA desde Lanús y Quilmes', async () => {
     expect(run('lanus-este', 'centro').recommendedRoute).toContain('Yrigoyen (Lanús)');
   });
 });
+
+describe('Ir a CABA: solo rutas que salen de la zona elegida', async () => {
+  const { analyzeRoutesToCaba } = await import('@/lib/caba-router');
+  const { AVELLANEDA_CORRIDORS } = await import('@/lib/avellaneda-network');
+  const calchaqui = AVELLANEDA_CORRIDORS.find((c) => c.code === 'QL_CALCHAQUI')!.coordinates;
+  const p = calchaqui[Math.floor(calchaqui.length / 2)];
+  it('aunque la ruta de Quilmes tenga demoras, no manda a cruzar por Dock Sud', () => {
+    const jam = { id: 'j', kind: 'EMBOTELLAMIENTO', severity: 3, description: '', from: null, to: null, delayMinutes: 20,
+      lengthMeters: 500, startTime: null, geometry: { type: 'Point', coordinates: p } } as never;
+    const out = analyzeRoutesToCaba({ originZone: 'quilmes-centro', destinationZone: 'centro', incidents: [], signals: [], liveIncidents: [jam] });
+    expect(out.recommendedRoute).not.toContain('Dock Sud');
+    expect(out.recommendedRoute).toContain('Camino Gral. Belgrano');
+  });
+});
+
+describe('estado por barrio: cortes chicos en vivo pesan menos', async () => {
+  const { barrioStatuses } = await import('@/lib/barrios');
+  const corte = (lng: number, lat: number) => ({ id: `c${lng}`, kind: 'CORTE', severity: 3, description: '', from: null, to: null,
+    delayMinutes: null, lengthMeters: null, startTime: null, geometry: { type: 'Point', coordinates: [lng, lat] } }) as never;
+  it('un corte de TomTom en una calle chica deja el barrio "con demoras", no crítico', () => {
+    // Calle interna de Don Bosco (Quilmes), lejos de las avenidas del mapa.
+    const out = barrioStatuses({ incidents: [], signals: [], live: [corte(-58.3050, -34.7040)] });
+    expect(out.find((b) => b.name === 'Don Bosco')?.level).toBe('MODERADO');
+  });
+});

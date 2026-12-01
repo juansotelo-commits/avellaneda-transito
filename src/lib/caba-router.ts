@@ -121,7 +121,10 @@ export function analyzeRoutesToCaba(params: {
 
   // Primero las rutas que mejor encajan con el origen y el destino elegidos.
   const fit = (r: CabaRouteOption) => (r.suitableOrigins.includes(originZone) ? 2 : 0) + (r.suitableDestinations.includes(destinationZone) ? 2 : 0);
-  const candidates = [...CABA_ROUTES].sort((a, b) => fit(b) - fit(a));
+  // Solo rutas que salen de la zona elegida: si la natural tiene demoras, no tiene sentido mandar a alguien
+  // de Quilmes a cruzar por Dock Sud. Si ninguna ruta sale de esa zona, se consideran todas.
+  const fromOrigin = CABA_ROUTES.filter((r) => r.suitableOrigins.includes(originZone));
+  const candidates = [...(fromOrigin.length ? fromOrigin : CABA_ROUTES)].sort((a, b) => fit(b) - fit(a));
 
   const evaluated: EvaluatedRoute[] = candidates.map((route) => {
     const lines = AVELLANEDA_CORRIDORS.filter((c) => route.corridorCodes.includes(c.code)).map((c) => c.coordinates);
