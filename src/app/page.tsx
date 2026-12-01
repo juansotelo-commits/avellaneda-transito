@@ -9,6 +9,7 @@ import AddressSearch, { type SearchPlace } from '@/components/AddressSearch';
 import MapLegend from '@/components/MapLegend';
 import InstallPrompt from '@/components/InstallPrompt';
 import ShareButton from '@/components/ShareButton';
+import SignalHistoryLine from '@/components/SignalHistoryLine';
 import MyZone from '@/components/MyZone';
 import AppHeader from '@/components/AppHeader';
 import LayersMenu from '@/components/LayersMenu';
@@ -22,6 +23,7 @@ const AVELLANEDA_CENTER = { lat: -34.6627, lng: -58.3656 };
 interface OverviewResponse {
   avellanedaAhora: { status: OverallStatus; label: string; emoji: string; activeCount: number; cutsCount: number; summary: string };
   corridors: CorridorDTO[]; cabaAccesses: CorridorDTO[]; signals: SignalDTO[]; incidents: IncidentDTO[];
+  updatedAt?: string;
 }
 
 const SIGNAL_STATUS_COLOR: Record<string, string> = {
@@ -108,9 +110,23 @@ export default function HomePage() {
 
   // fresh: después de reportar o votar, se piden datos al momento (sin la copia de 15 s de la CDN).
   const loadOverview = useCallback(async (fresh = false) => {
-    const res = await fetch(fresh ? `/api/overview?fresh=${Date.now()}` : '/api/overview', { cache: 'no-store' });
-    if (res.ok) setData(await res.json());
+    try {
+      const res = await fetch(fresh ? `/api/overview?fresh=${Date.now()}` : '/api/overview', { cache: 'no-store' });
+      if (res.ok) setData(await res.json());
+    } catch { /* sin conexión y sin copia guardada: se reintenta en el próximo ciclo */ }
   }, []);
+
+  // Sin conexión: la app sigue mostrando la última copia de los datos, con un aviso de cuándo es.
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const goOffline = () => setOffline(true);
+    // Al volver la señal, se piden los datos al momento.
+    const goOnline = () => { setOffline(false); void loadOverview(true); };
+    queueMicrotask(() => setOffline(!navigator.onLine));
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => { window.removeEventListener('online', goOnline); window.removeEventListener('offline', goOffline); };
+  }, [loadOverview]);
 
   useEffect(() => {
     queueMicrotask(() => { void loadOverview(); });
@@ -235,6 +251,14 @@ export default function HomePage() {
       )}
       <header className="absolute top-3 left-3 right-14 z-20 flex flex-col gap-2 max-w-md pointer-events-none">
         <AppHeader status={data?.avellanedaAhora ?? null} liveUpdatedAt={live?.enabled ? live.updatedAt : null} />
+        {offline && (
+          <p role="status" className="pointer-events-auto bg-asfalto text-white rounded-xl px-3 py-2 text-[13px] shadow-lg">
+            <span className="font-bold text-vial">{'Sin conexión. '}</span>
+            {data?.updatedAt
+              ? `Estás viendo los datos de las ${new Date(data.updatedAt).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })}.`
+              : 'Cuando vuelva la señal, se actualiza solo.'}
+          </p>
+        )}
         <MyZone incidents={data?.incidents ?? []} signals={data?.signals ?? []} live={liveIncidents}
           searchPlace={searchPlace} userLocation={userLocation} onFocus={(c) => setFocusCoords({ lat: c.lat, lng: c.lng })}
           search={<AddressSearch onSelect={(place) => { setShowAccessDrawer(false); setSearchPlace(place); }} onClear={() => setSearchPlace(null)} />} />
@@ -290,6 +314,7 @@ export default function HomePage() {
             <span aria-hidden="true" className="w-3 h-3 rounded-full" style={{ backgroundColor: SIGNAL_STATUS_COLOR[selectedSignal.status] ?? '#94a3b8' }} />
             {SIGNAL_STATUS_TEXT[selectedSignal.status] ?? selectedSignal.status}
           </p>
+          <SignalHistoryLine signalId={selectedSignal.id} />
           <p className="text-[13px] text-asfalto-suave">
             {selectedSignal.lastReportedAt
               ? `\u00daltimo dato: ${new Date(selectedSignal.lastReportedAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'short' })}`

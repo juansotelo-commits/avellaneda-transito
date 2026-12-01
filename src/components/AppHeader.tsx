@@ -37,7 +37,7 @@ export default function AppHeader({ status, liveUpdatedAt }: Props) {
   return (
     <div className="pointer-events-auto rounded-2xl shadow-lg bg-white overflow-visible">
       <div className="placa rounded-t-2xl px-3.5 py-2.5 flex items-center gap-2.5">
-        <LogoMark size={42} className="rounded-[10px] ring-1 ring-white/25" />
+        <LogoMark bare size={36} />
         <div className="min-w-0 flex-1 leading-none">
           <p className="font-sign font-bold text-[26px] tracking-[0.01em]">{BRAND.shortName}</p>
           <p className="text-[11px] text-white/70 mt-0.5">{BRAND.city}</p>

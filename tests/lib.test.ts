@@ -121,3 +121,37 @@ describe('Mi zona', () => {
     expect(out).toEqual([]);
   });
 });
+
+describe('historial del semáforo', async () => {
+  const { computeSignalHistory, formatDuration } = await import('@/lib/signal-history');
+  const now = new Date('2026-12-01T12:00:00Z');
+  const h = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * 3600_000);
+
+  it('sin reportes: ninguna falla', () => {
+    expect(computeSignalHistory([], now)).toMatchObject({ failures: 0, lastFailureAt: null, typicalFixHours: null, openNow: false });
+  });
+  it('varios reportes de la misma falla cuentan como una, y calcula el tiempo de arreglo', () => {
+    const out = computeSignalHistory([
+      { type: 'SEMAFORO_APAGADO', reportedAt: h(100), resolvedAt: h(96) },
+      { type: 'SEMAFORO_APAGADO', reportedAt: h(99), resolvedAt: null },
+      { type: 'SEMAFORO_TILDADO', reportedAt: h(50), resolvedAt: h(40) },
+      { type: 'ACCIDENTE', reportedAt: h(10), resolvedAt: null },
+    ], now);
+    expect(out.failures).toBe(2);
+    expect(out.typicalFixHours).toBe(7);
+    expect(out.openNow).toBe(false);
+  });
+  it('marca si la última falla sigue sin arreglarse y descarta lo de hace más de 90 días', () => {
+    const out = computeSignalHistory([
+      { type: 'SEMAFORO_APAGADO', reportedAt: h(24 * 120), resolvedAt: h(24 * 119) },
+      { type: 'SEMAFORO_IRREGULAR', reportedAt: h(3), resolvedAt: null },
+    ], now);
+    expect(out.failures).toBe(1);
+    expect(out.openNow).toBe(true);
+  });
+  it('escribe las duraciones en palabras simples', () => {
+    expect(formatDuration(0.5)).toBe('30 min');
+    expect(formatDuration(5.2)).toBe('5 h');
+    expect(formatDuration(72)).toBe('3 días');
+  });
+});
