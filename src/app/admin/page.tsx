@@ -7,6 +7,7 @@ import { AVELLANEDA_CORRIDORS, SAME_CORNER_METERS } from '@/lib/avellaneda-netwo
 import { findIntersection, nearestCorridorCode, type GeorefMatch } from '@/lib/georef';
 import { lineLengthMeters, type ParkingDTO } from '@/lib/parking';
 import { BRAND } from '@/lib/brand';
+import Inbox from '@/components/admin/Inbox';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -383,6 +384,7 @@ export default function AdminPage() {
           </button>
         </form>
       </div>
+      <Inbox onChanged={loadData} />
       <section className="bg-white p-4 rounded-2xl border space-y-3">
         {upcoming.length > 0 && (
           <div className="space-y-2 pb-3 border-b">
@@ -400,9 +402,9 @@ export default function AdminPage() {
             ))}
           </div>
         )}
-        <h2 className="font-black text-slate-900">Reportes activos ({incidents.length})</h2>
+        <h2 className="font-black text-slate-900">{`Cortes publicados por el Municipio (${incidents.filter((i) => i.sourceType === 'ADMIN').length})`}</h2>
         <div className="space-y-2">
-          {incidents.map((inc) => (
+          {incidents.filter((i) => i.sourceType === 'ADMIN').map((inc) => (
             <div key={inc.id} className="p-3 border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <p className="font-bold text-sm text-slate-900">{INCIDENT_LABELS[inc.type]} <span className="text-xs px-2 py-0.5 rounded bg-slate-100">{inc.status}</span></p>
@@ -410,9 +412,8 @@ export default function AdminPage() {
                 {inc.endsAt && <p className="text-xs font-bold text-slate-700">{`Se cierra solo: ${fmtDate(inc.endsAt)}`}</p>}
               </div>
               <div className="flex gap-2 flex-wrap">
-                <button onClick={() => updateReport(inc.id, 'VERIFICADO')} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Verificar</button>
-                <button onClick={() => updateReport(inc.id, 'RESUELTO')} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Cerrar incidente</button>
-                <button onClick={() => deleteReport(inc.id)} className="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Eliminar falso</button>
+                <button onClick={() => updateReport(inc.id, 'RESUELTO')} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">{'Terminar corte'}</button>
+                <button onClick={() => { if (window.confirm('\u00bfBorrar este corte?')) void deleteReport(inc.id); }} className="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Borrar</button>
               </div>
             </div>
           ))}
