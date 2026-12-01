@@ -47,50 +47,52 @@ export default function SeguimientoPage() {
   const stepIndex = result ? STEPS.indexOf(result.workStatus) : -1;
 
   return (
-    <main className="min-h-dvh bg-slate-50">
+    <main className="min-h-dvh bg-white">
       <div className="max-w-lg mx-auto p-5 space-y-5">
-        <Link href="/" className="text-sm font-bold text-blue-700">{'\u2190 Volver al mapa'}</Link>
-        <h1 className="text-2xl font-black text-slate-900">{'Seguimiento de reportes'}</h1>
+        <Link href="/" className="text-[15px] font-semibold text-asfalto underline underline-offset-4">{'\u2190 Volver al mapa'}</Link>
+        <h1 className="font-sign font-bold text-[34px] leading-tight text-asfalto">{'Mis reportes'}</h1>
+        <p className="text-[15px] text-asfalto-suave">{'Escribí el número que te dimos al reportar, o elegí uno de los que mandaste desde este teléfono.'}</p>
         <form onSubmit={(e) => { e.preventDefault(); void lookup(code); }} className="flex gap-2">
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder={'N\u00famero (ej: K7P3QX)'} maxLength={8}
-            className="flex-1 border rounded-xl p-3 text-base font-black tracking-widest uppercase" autoCapitalize="characters" />
-          <button className="px-4 rounded-xl bg-slate-900 text-white font-black text-sm" disabled={loading}>{loading ? '\u2026' : 'Ver'}</button>
+            className="flex-1 border border-vereda rounded-xl p-3 font-sign font-bold text-2xl tracking-[0.15em] uppercase text-asfalto" autoCapitalize="characters" />
+          <button className="px-5 rounded-xl bg-asfalto text-white font-bold text-[15px]" disabled={loading}>{loading ? '\u2026' : 'Ver'}</button>
         </form>
-        {error && <p className="text-sm font-bold text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-[15px] font-semibold text-[#b91c1c]">{error}</p>}
 
         {result && (
-          <div className="bg-white rounded-2xl border p-4 space-y-3">
-            <div>
-              <p className="text-[11px] font-black uppercase text-slate-500">{`Reporte N.\u00ba ${result.code}`}</p>
-              <h2 className="font-black text-lg text-slate-900">{INCIDENT_LABELS[result.type] ?? 'Reporte'}</h2>
-              {result.addressLabel && <p className="text-sm text-slate-600">{result.addressLabel}</p>}
-              <p className="text-xs text-slate-500">{`Enviado: ${fmt(result.reportedAt)}`}</p>
+          <div className="rounded-2xl border border-vereda overflow-hidden">
+            <div className="placa px-4 py-3">
+              <p className="text-[13px] text-white/70">{`N.\u00ba ${result.code}, enviado el ${fmt(result.reportedAt)}`}</p>
+              <h2 className="font-sign font-bold text-[24px] leading-tight">{INCIDENT_LABELS[result.type] ?? 'Reporte'}</h2>
+              {result.addressLabel && <p className="text-[14px] text-white/85">{result.addressLabel}</p>}
             </div>
+            <div className="p-4 space-y-3">
             {result.workStatus === 'DESCARTADO' ? (
-              <p className="text-sm font-bold text-slate-700">{result.title}</p>
+              <p className="font-sign font-bold text-xl text-asfalto">{result.title}</p>
             ) : (
               <ol className="grid grid-cols-4 gap-1">
                 {STEPS.map((s, i) => (
                   <li key={s} className="space-y-1">
-                    <div className={`h-2 rounded-full ${i <= stepIndex ? (stepIndex === 3 ? 'bg-emerald-500' : 'bg-blue-600') : 'bg-slate-200'}`} />
-                    <p className={`text-[11px] font-bold ${i <= stepIndex ? 'text-slate-900' : 'text-slate-400'}`}>{STEP_LABEL[s]}</p>
+                    <div className={`h-2 rounded-full ${i <= stepIndex ? (stepIndex === 3 ? 'bg-[#16a34a]' : 'bg-vial') : 'bg-vereda'}`} />
+                    <p className={`text-[12px] font-bold ${i <= stepIndex ? 'text-asfalto' : 'text-slate-400'}`}>{STEP_LABEL[s]}</p>
                   </li>
                 ))}
               </ol>
             )}
-            <p className="text-sm text-slate-700">{result.detail}</p>
+            <p className="text-[15px] text-asfalto">{result.detail}</p>
             {result.area && <p className="text-xs text-slate-600">{`\u00c1rea: ${result.area}`}</p>}
-            <p className="text-xs text-slate-500">{`\u00daltima novedad: ${fmt(result.resolvedAt ?? result.updatedAt)}`}</p>
+            <p className="text-[13px] text-slate-500">{`\u00daltima novedad: ${fmt(result.resolvedAt ?? result.updatedAt)}`}</p>
+            </div>
           </div>
         )}
 
         {mine.length > 0 && (
           <div className="space-y-2">
-            <h2 className="font-black text-slate-900">{'Tus reportes desde este tel\u00e9fono'}</h2>
+            <h2 className="font-sign font-bold text-xl text-asfalto">{'Enviados desde este tel\u00e9fono'}</h2>
             {mine.map((r) => (
               <button key={r.code} onClick={() => void lookup(r.code)}
-                className={`w-full text-left p-3 rounded-xl border bg-white flex items-center justify-between ${result?.code === r.code ? 'border-blue-600' : ''}`}>
-                <span className="text-sm font-bold text-slate-900">{INCIDENT_LABELS[r.type as IncidentType] ?? 'Reporte'}</span>
+                className={`w-full text-left p-3 rounded-xl border bg-white flex items-center justify-between ${result?.code === r.code ? 'border-asfalto' : 'border-vereda'}`}>
+                <span className="text-[15px] font-bold text-asfalto">{INCIDENT_LABELS[r.type as IncidentType] ?? 'Reporte'}</span>
                 <span className="text-xs text-slate-500">{`${r.code} \u00b7 ${fmt(r.at)}`}</span>
               </button>
             ))}

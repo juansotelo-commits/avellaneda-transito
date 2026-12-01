@@ -21,56 +21,66 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
 
   if (!open) return null;
 
+  const selectCls = 'w-full mt-1 border border-vereda rounded-xl p-3 text-[15px] font-semibold text-asfalto bg-white';
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-black text-slate-900">{'\u{1F697} Ir a CABA'}</h2>
-          <button onClick={onClose} className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold">{'\u2715'}</button>
+    <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div role="dialog" aria-labelledby="caba-title" className="ficha bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+        <div className="sticky top-0 bg-white z-10 px-5 pt-4 pb-3 border-b border-vereda flex items-start justify-between gap-3">
+          <h2 id="caba-title" className="font-sign font-bold text-[28px] leading-tight text-asfalto">{'Ir a CABA'}</h2>
+          <button onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -mr-2 rounded-xl text-slate-500 hover:bg-vereda">{'\u2715'}</button>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="text-xs font-bold text-slate-500">Salgo desde</label>
-            <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="w-full mt-1 border border-slate-300 rounded-xl p-3 font-semibold text-sm">
-              <option value="avellaneda-centro">Avellaneda Centro / Crucecita</option>
-              <option value="pineyro">{'Pi\u00f1eyro / Gerli'}</option>
-              <option value="dock-sud">Dock Sud / Isla Maciel</option>
-              <option value="sarandi">{'Sarand\u00ed'}</option>
-              <option value="villa-dominico">{'Villa Dom\u00ednico'}</option>
-              <option value="wilde">Wilde</option>
-            </select>
+        <div className="px-5 py-4 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block text-[13px] font-semibold text-asfalto-suave">
+              {'Salgo desde'}
+              <select value={origin} onChange={(e) => setOrigin(e.target.value)} className={selectCls}>
+                <option value="avellaneda-centro">Avellaneda Centro / Crucecita</option>
+                <option value="pineyro">{'Pi\u00f1eyro / Gerli'}</option>
+                <option value="dock-sud">Dock Sud / Isla Maciel</option>
+                <option value="sarandi">{'Sarand\u00ed'}</option>
+                <option value="villa-dominico">{'Villa Dom\u00ednico'}</option>
+                <option value="wilde">Wilde</option>
+              </select>
+            </label>
+            <label className="block text-[13px] font-semibold text-asfalto-suave">
+              {'Voy a'}
+              <select value={destination} onChange={(e) => setDestination(e.target.value)} className={selectCls}>
+                <option value="centro">Microcentro / Obelisco</option>
+                <option value="puerto-madero">Puerto Madero / Retiro</option>
+                <option value="la-boca">La Boca</option>
+                <option value="barracas">Barracas</option>
+                <option value="constitucion">{'Constituci\u00f3n'}</option>
+                <option value="oeste">Au. 25 de Mayo / Oeste</option>
+              </select>
+            </label>
           </div>
-          <div>
-            <label className="text-xs font-bold text-slate-500">Voy hacia (CABA)</label>
-            <select value={destination} onChange={(e) => setDestination(e.target.value)} className="w-full mt-1 border border-slate-300 rounded-xl p-3 font-semibold text-sm">
-              <option value="centro">Microcentro / Obelisco</option>
-              <option value="puerto-madero">Puerto Madero / Retiro</option>
-              <option value="la-boca">La Boca</option>
-              <option value="barracas">Barracas</option>
-              <option value="constitucion">{'Constituci\u00f3n'}</option>
-              <option value="oeste">Au. 25 de Mayo / Oeste</option>
-            </select>
-          </div>
+          {loading && <p className="text-[14px] text-asfalto-suave">{'Mirando cortes y demoras\u2026'}</p>}
+          {result && (
+            <div className="space-y-3">
+              {result.alertBanner && (
+                <div className="rounded-xl overflow-hidden border border-vial-oscuro/40">
+                  <div className="cinta-aviso h-2" aria-hidden="true" />
+                  <p className="p-3 text-[14px] font-semibold text-asfalto">{result.alertBanner}</p>
+                </div>
+              )}
+              <div className="rounded-2xl overflow-hidden border border-vereda">
+                <div className="placa px-4 py-3">
+                  <p className="text-[13px] text-white/70">{'Te conviene ir por'}</p>
+                  <p className="font-sign font-bold text-[22px] leading-tight">{result.recommendedRoute}</p>
+                </div>
+                <div className="p-4 space-y-1.5">
+                  <p className="text-[15px] font-bold text-asfalto">{result.trafficStatusLabel}</p>
+                  <p className="text-[14px] text-asfalto-suave leading-snug">{result.reason}</p>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-vereda p-4 space-y-1">
+                <p className="text-[13px] text-asfalto-suave">{'Si no, por'}</p>
+                <p className="text-[16px] font-bold text-asfalto">{result.alternativeRoute}</p>
+                <p className="text-[13px] text-asfalto-suave">{result.alternativeStatusLabel}</p>
+              </div>
+            </div>
+          )}
         </div>
-        {loading && <p className="text-sm text-slate-500">Analizando cortes e incidentes...</p>}
-        {result && (
-          <div className="space-y-3">
-            {result.alertBanner && <div className="p-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-950 text-sm font-bold">{result.alertBanner}</div>}
-            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-2">
-              <p className="text-xs font-black uppercase text-blue-700">1. Ruta recomendada</p>
-              <p className="text-base font-black text-slate-900">{result.recommendedRoute}</p>
-              <p className="text-xs font-black uppercase text-blue-700 pt-1">2. Motivo</p>
-              <p className="text-sm text-slate-800">{result.reason}</p>
-              <p className="text-xs font-black uppercase text-blue-700 pt-1">{'3. Estado de circulaci\u00f3n'}</p>
-              <p className="text-sm font-bold text-slate-900">{result.trafficStatusLabel}</p>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-              <p className="text-xs font-black uppercase text-slate-500">4. Ruta alternativa</p>
-              <p className="text-sm font-bold text-slate-900">{result.alternativeRoute}</p>
-              <p className="text-xs text-slate-600">{result.alternativeStatusLabel}</p>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

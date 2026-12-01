@@ -80,28 +80,28 @@ export default function InstallPrompt({ blocked }: { blocked: boolean }) {
 
   return (
     <div role="dialog" aria-labelledby="install-title"
-      className="absolute bottom-24 inset-x-3 z-40 mx-auto max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-2">
+      className="ficha absolute bottom-24 inset-x-3 z-40 mx-auto max-w-sm bg-white rounded-2xl shadow-2xl border border-vereda p-4 space-y-2">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="text-2xl">{'\u{1F6A6}'}</span>
-          <h2 id="install-title" className="font-black text-slate-900 text-sm leading-tight">
+          <span aria-hidden="true" className="flex flex-col items-center justify-between w-[13px] h-[30px] rounded-[4px] bg-asfalto py-[3px] shrink-0"><span className="w-[7px] h-[7px] rounded-full bg-[#ef4444]" /><span className="w-[7px] h-[7px] rounded-full bg-[#f59e0b]" /><span className="w-[7px] h-[7px] rounded-full bg-[#22c55e]" /></span>
+          <h2 id="install-title" className="font-sign font-bold text-asfalto text-xl leading-tight">
             {'Instalá la app en tu celular'}
           </h2>
         </div>
-        <button onClick={dismiss} aria-label="Cerrar" className="text-slate-500 font-bold">{'✕'}</button>
+        <button onClick={dismiss} aria-label="Cerrar" className="w-9 h-9 -mr-1 -mt-1 rounded-lg text-slate-500 hover:bg-vereda">{'✕'}</button>
       </div>
-      <p className="text-xs text-slate-600">{'Queda un ícono en la pantalla de inicio y se abre a pantalla completa, como cualquier app.'}</p>
+      <p className="text-[14px] text-asfalto-suave">{'Queda un ícono en la pantalla de inicio y se abre a pantalla completa, como cualquier app.'}</p>
       {platform === 'android-prompt' ? (
-        <button onClick={() => void install()} className="w-full py-2.5 rounded-xl bg-slate-900 text-white font-black text-sm">
+        <button onClick={() => void install()} className="w-full py-3 rounded-xl bg-asfalto text-white font-bold text-[15px]">
           {'Instalar'}
         </button>
       ) : (
-        <ol className="list-decimal pl-5 space-y-1 text-xs text-slate-800">
+        <ol className="list-decimal pl-5 space-y-1 text-[14px] text-asfalto">
           {steps[platform].map((s) => <li key={s}>{s}</li>)}
         </ol>
       )}
       {platform !== 'android-prompt' && (
-        <button onClick={dismiss} className="w-full py-2 rounded-xl bg-slate-100 text-slate-700 font-black text-xs">{'Entendido'}</button>
+        <button onClick={dismiss} className="w-full py-2.5 rounded-xl bg-vereda text-asfalto font-bold text-[14px]">{'Entendido'}</button>
       )}
     </div>
   );

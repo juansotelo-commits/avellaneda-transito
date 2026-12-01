@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { INCIDENT_LABELS, type IncidentType } from '@/types/traffic';
+import { useState, type ReactNode } from 'react';
+import { type IncidentType } from '@/types/traffic';
 import { saveMyReport } from '@/lib/my-reports';
 
 interface ReportModalProps {
@@ -13,16 +13,49 @@ interface ReportModalProps {
   onSubmitted: () => void;
 }
 
-const REPORT_TYPES: IncidentType[] = [
-  'SEMAFORO_APAGADO', 'SEMAFORO_TILDADO', 'SEMAFORO_IRREGULAR',
-  'CALLE_CORTADA', 'AVENIDA_CORTADA', 'ACCIDENTE',
-  'TRANSITO_DETENIDO', 'TRANSITO_INTENSO', 'OBRA', 'ANIEGO', 'OTRO',
+// Íconos simples, dibujados con trazos, para reconocer el problema de un vistazo.
+const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+const I = {
+  luzApagada: <><rect x="8" y="2.5" width="8" height="19" rx="2.5" {...stroke} /><circle cx="12" cy="7" r="1.6" {...stroke} /><circle cx="12" cy="12" r="1.6" {...stroke} /><circle cx="12" cy="17" r="1.6" {...stroke} /></>,
+  luzTrabada: <><rect x="8" y="2.5" width="8" height="19" rx="2.5" {...stroke} /><circle cx="12" cy="7" r="2" fill="currentColor" /><circle cx="12" cy="12" r="1.6" {...stroke} /><circle cx="12" cy="17" r="1.6" {...stroke} /></>,
+  luzRara: <><rect x="8" y="2.5" width="8" height="19" rx="2.5" {...stroke} /><path d="M10.5 7h3M10.5 12h3M10.5 17h3" {...stroke} /><path d="M19 5l2-1M19 12h2.5M19 19l2 1" {...stroke} /></>,
+  calleCortada: <><path d="M3 9h18v5H3z" {...stroke} /><path d="M6 9l3 5M11 9l3 5M16 9l3 5" {...stroke} /><path d="M6 14v6M18 14v6" {...stroke} /></>,
+  avenida: <><path d="M5 21 9 3M19 21 15 3" {...stroke} /><path d="M12 5v2M12 11v2M12 17v2" {...stroke} /><path d="M7 11h10" strokeWidth="3" stroke="currentColor" strokeLinecap="round" /></>,
+  obra: <><path d="M12 3 4 20h16L12 3Z" {...stroke} /><path d="M8.5 13h7M7 16.5h10" {...stroke} /></>,
+  agua: <><path d="M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9Z" {...stroke} /><path d="M3 20c2-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0" {...stroke} /></>,
+  choque: <><path d="M4 15h9l1.5-4h-8L4 15Z" {...stroke} /><circle cx="6.5" cy="17" r="1.5" {...stroke} /><path d="M16 5l1 3M20 7l-2.5 2M21 12h-3" {...stroke} /></>,
+  parado: <><rect x="3" y="10" width="7" height="5" rx="1.5" {...stroke} /><rect x="14" y="10" width="7" height="5" rx="1.5" {...stroke} /><path d="M10 12.5h4" {...stroke} /><path d="M4 18h16" {...stroke} /></>,
+  lento: <><path d="M3 17h18" {...stroke} /><rect x="5" y="11" width="9" height="5" rx="1.5" {...stroke} /><path d="M17 9h3M16 12h4" {...stroke} /></>,
+  otro: <><circle cx="12" cy="12" r="9" {...stroke} /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17v.3" {...stroke} /></>,
+};
+
+interface Option { type: IncidentType; label: string; icon: ReactNode }
+const GROUPS: { title: string; options: Option[]; signal?: boolean }[] = [
+  { title: 'Semáforo', signal: true, options: [
+    { type: 'SEMAFORO_APAGADO', label: 'Apagado', icon: I.luzApagada },
+    { type: 'SEMAFORO_TILDADO', label: 'Tildado en una luz', icon: I.luzTrabada },
+    { type: 'SEMAFORO_IRREGULAR', label: 'Funciona mal', icon: I.luzRara },
+  ] },
+  { title: 'La calle', options: [
+    { type: 'CALLE_CORTADA', label: 'Calle cortada', icon: I.calleCortada },
+    { type: 'AVENIDA_CORTADA', label: 'Avenida cortada', icon: I.avenida },
+    { type: 'OBRA', label: 'Obra', icon: I.obra },
+    { type: 'ANIEGO', label: 'Calle inundada', icon: I.agua },
+  ] },
+  { title: 'El tránsito', options: [
+    { type: 'ACCIDENTE', label: 'Accidente', icon: I.choque },
+    { type: 'TRANSITO_DETENIDO', label: 'Tránsito parado', icon: I.parado },
+    { type: 'TRANSITO_INTENSO', label: 'Tránsito lento', icon: I.lento },
+    { type: 'OTRO', label: 'Otro problema', icon: I.otro },
+  ] },
 ];
+const LABEL = Object.fromEntries(GROUPS.flatMap((g) => g.options.map((o) => [o.type, o.label]))) as Record<IncidentType, string>;
 
 export default function ReportModal({
   open, coords, presetSignal, onRequestMapPick, onClose, onSubmitted,
 }: ReportModalProps) {
-  const [type, setType] = useState<IncidentType>(presetSignal ? 'SEMAFORO_APAGADO' : 'TRANSITO_INTENSO');
+  // Sin opción elegida de entrada: el vecino tiene que decir qué pasa.
+  const [type, setType] = useState<IncidentType | null>(null);
   const [description, setDescription] = useState('');
   const [addressLabel, setAddressLabel] = useState(presetSignal?.intersection ?? '');
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
@@ -53,7 +86,8 @@ export default function ReportModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!coords) { setError('Necesitamos la ubicaci\u00f3n GPS o un punto en el mapa.'); return; }
+    if (!type) { setError('Elegí qué pasa.'); return; }
+    if (!coords) { setError('Falta la ubicación: tocá "Cambiar en el mapa" y marcá el lugar.'); return; }
     setLoading(true);
     setError(null);
     try {
@@ -65,68 +99,110 @@ export default function ReportModal({
         body: JSON.stringify({ type, lat: coords.lat, lng: coords.lng, description, addressLabel, signalId: presetSignal?.id, deviceHash, photoBase64 }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo enviar el reporte');
+      if (!res.ok) throw new Error(data.error || 'No se pudo enviar el reporte. Probá de nuevo.');
       setDescription(''); setPhotoBase64(null); onSubmitted();
       const code: string | undefined = data.incident?.trackingCode;
       if (code) { saveMyReport({ code, type, at: new Date().toISOString() }); setSentCode(code); } else onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al enviar');
+      setError(err instanceof Error ? err.message : 'No se pudo enviar el reporte. Probá de nuevo.');
     } finally { setLoading(false); }
   };
 
   if (sentCode) {
     const closeSent = () => { setSentCode(null); onClose(); };
     return (
-      <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div role="dialog" aria-labelledby="sent-title" className="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3 text-center">
-          <p className="text-4xl">{'\u2705'}</p>
-          <h2 id="sent-title" className="font-black text-lg text-slate-900">{'\u00a1Gracias! Tu reporte ya est\u00e1 en el mapa'}</h2>
-          <p className="text-sm text-slate-600">{'Tu n\u00famero de seguimiento es:'}</p>
-          <p className="text-3xl font-black tracking-[0.2em] text-slate-900">{sentCode}</p>
-          <p className="text-xs text-slate-500">{'Lo guardamos en este tel\u00e9fono. Con \u00e9l pod\u00e9s ver si el problema ya est\u00e1 en reparaci\u00f3n o resuelto.'}</p>
-          <a href={`/seguimiento?c=${sentCode}`} className="block w-full py-3 rounded-xl bg-slate-900 text-white font-black text-sm">{'Ver estado'}</a>
-          <button onClick={closeSent} className="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-black text-sm">{'Volver al mapa'}</button>
+      <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div role="dialog" aria-labelledby="sent-title" className="ficha bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+          <div className="placa px-5 py-4">
+            <p className="text-white/70 text-sm">{type ? LABEL[type] : 'Reporte'}{addressLabel ? `, ${addressLabel}` : ''}</p>
+            <h2 id="sent-title" className="font-sign font-bold text-[28px] leading-tight">{'Reporte enviado'}</h2>
+          </div>
+          <div className="p-5 space-y-4">
+            <p className="text-[15px] text-asfalto">{'Ya está en el mapa. Guardá este número para ver si lo están arreglando:'}</p>
+            <p className="font-sign font-bold text-[44px] leading-none tracking-[0.18em] text-asfalto text-center py-2 rounded-xl bg-vereda/60">{sentCode}</p>
+            <p className="text-[13px] text-asfalto-suave">{'También queda guardado en este teléfono, en el menú, en "Mis reportes".'}</p>
+            <a href={`/seguimiento?c=${sentCode}`} className="block w-full py-3 rounded-xl bg-asfalto text-white text-center font-bold text-[15px]">{'Ver el estado'}</a>
+            <button onClick={closeSent} className="w-full py-3 rounded-xl bg-vereda text-asfalto font-bold text-[15px]">{'Volver al mapa'}</button>
+          </div>
         </div>
       </div>
     );
   }
 
+  const groups = presetSignal ? GROUPS.filter((g) => g.signal) : GROUPS;
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <form onSubmit={handleSubmit} className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-black text-slate-900">Reportar incidente vial</h2>
-          <button type="button" onClick={onClose} className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-bold">{'\u2715'}</button>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          {REPORT_TYPES.map((t) => (
-            <button key={t} type="button" onClick={() => setType(t)}
-              className={`p-3 rounded-xl text-left text-sm font-bold border-2 transition ${type === t ? 'border-blue-600 bg-blue-50 text-blue-900' : 'border-slate-200 bg-white text-slate-700'}`}>
-              {INCIDENT_LABELS[t]}
-            </button>
-          ))}
-        </div>
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
-          <div className="text-xs text-slate-600">
-            <p className="font-bold text-slate-800">{'Ubicaci\u00f3n'}</p>
-            {coords ? <p>{coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}</p> : <p className="text-red-600 font-semibold">Sin coordenadas</p>}
+    <div className="fixed inset-0 z-50 bg-asfalto/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <form onSubmit={handleSubmit} aria-labelledby="report-title"
+        className="ficha bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+        <div className="sticky top-0 bg-white z-10 px-5 pt-4 pb-3 border-b border-vereda flex items-start justify-between gap-3">
+          <div>
+            <h2 id="report-title" className="font-sign font-bold text-[28px] leading-tight text-asfalto">{'¿Qué pasa?'}</h2>
+            {presetSignal && <p className="text-[13px] text-asfalto-suave">{`Semáforo de ${presetSignal.intersection}`}</p>}
           </div>
-          <button type="button" onClick={onRequestMapPick} className="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0">Ajustar en mapa</button>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -mr-2 rounded-xl text-slate-500 hover:bg-vereda">{'✕'}</button>
         </div>
-        <input type="text" placeholder="Esquina o referencia (ej: Mitre y Larralde)" value={addressLabel} onChange={(e) => setAddressLabel(e.target.value)} className="w-full border border-slate-300 rounded-xl p-3 text-sm" />
-        <textarea rows={2} placeholder="Descripci\u00f3n breve opcional (ej: mano a CABA reducida)" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border border-slate-300 rounded-xl p-3 text-sm" />
-        <label className="block">
-          <span className="text-xs font-bold text-slate-600">Foto opcional</span>
-          <input type="file" accept="image/*" capture="environment" onChange={(e) => handleFile(e.target.files?.[0])} className="mt-1 block w-full text-sm text-slate-600" />
-        </label>
-        {error && <p className="text-sm font-bold text-red-600">{error}</p>}
-        <button type="submit" disabled={loading} className="w-full py-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-lg shadow-lg disabled:opacity-50">
-          {loading ? 'Enviando...' : 'ENVIAR REPORTE'}
-        </button>
-        <p className="text-[11px] text-center text-slate-500">
-          {'Tu reporte se ve en el mapa. No incluyas datos personales. '}
-          <a href="/privacidad" target="_blank" rel="noopener" className="underline font-bold">{'Privacidad'}</a>
-        </p>
+
+        <div className="px-5 py-4 space-y-5">
+          {groups.map((g) => (
+            <fieldset key={g.title} className="space-y-2">
+              <legend className="text-[13px] font-semibold text-asfalto-suave mb-2">{g.title}</legend>
+              <div className={`grid gap-2 ${g.options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
+                {g.options.map((o) => {
+                  const on = type === o.type;
+                  return (
+                    <button key={o.type} type="button" onClick={() => { setType(o.type); setError(null); }} aria-pressed={on}
+                      className={`min-h-[84px] p-2 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 text-center text-[13px] font-bold leading-tight transition-colors
+                        ${on ? 'border-asfalto bg-asfalto text-white' : 'border-vereda bg-white text-asfalto hover:border-slate-300'}`}>
+                      <svg viewBox="0 0 24 24" className={`w-8 h-8 ${on ? 'text-vial' : 'text-asfalto'}`} aria-hidden="true">{o.icon}</svg>
+                      {o.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+
+          <div className="rounded-xl border border-vereda p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] text-asfalto">
+                <span className="font-bold">{'Dónde: '}</span>
+                {coords ? (presetSignal ? 'en el semáforo elegido' : 'donde estás o el punto que marcaste') : <span className="text-[#b91c1c] font-semibold">{'falta marcar el lugar'}</span>}
+              </p>
+              <button type="button" onClick={onRequestMapPick} className="px-3 py-1.5 rounded-lg bg-vereda text-asfalto text-[13px] font-bold shrink-0">{'Cambiar en el mapa'}</button>
+            </div>
+            <input type="text" placeholder={'Esquina o referencia (ej: Mitre y Alsina)'} value={addressLabel} onChange={(e) => setAddressLabel(e.target.value)}
+              className="w-full border border-vereda rounded-lg p-2.5 text-[15px] text-asfalto placeholder:text-slate-500" />
+          </div>
+
+          <textarea rows={2} maxLength={400} placeholder={'Algo más para contar (opcional). Ej: la mano a CABA está reducida.'}
+            value={description} onChange={(e) => setDescription(e.target.value)}
+            className="w-full border border-vereda rounded-xl p-3 text-[15px] text-asfalto placeholder:text-slate-500" />
+
+          {photoBase64 ? (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoBase64} alt="Foto elegida" className="w-20 h-20 object-cover rounded-xl border border-vereda" />
+              <button type="button" onClick={() => setPhotoBase64(null)} className="text-[14px] font-semibold text-asfalto underline">{'Quitar la foto'}</button>
+            </div>
+          ) : (
+            <label className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border-2 border-dashed border-vereda text-[15px] font-semibold text-asfalto cursor-pointer hover:border-slate-300">
+              <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" {...stroke} /><circle cx="12" cy="13" r="3.5" {...stroke} /></svg>
+              {'Agregar una foto (opcional)'}
+              <input type="file" accept="image/*" capture="environment" onChange={(e) => handleFile(e.target.files?.[0])} className="sr-only" />
+            </label>
+          )}
+
+          {error && <p role="alert" className="text-[14px] font-semibold text-[#b91c1c]">{error}</p>}
+          <button type="submit" disabled={loading || !type}
+            className="w-full h-14 rounded-2xl bg-vial text-asfalto font-sign font-bold text-[24px] shadow-lg ring-1 ring-vial-oscuro/40 disabled:opacity-40">
+            {loading ? 'Enviando…' : type ? `Enviar: ${LABEL[type].toLowerCase()}` : 'Elegí qué pasa'}
+          </button>
+          <p className="text-[12px] text-center text-slate-500">
+            {'Tu reporte se ve en el mapa: no incluyas datos personales. '}
+            <a href="/privacidad" target="_blank" rel="noopener" className="underline font-semibold">{'Privacidad'}</a>
+          </p>
+        </div>
       </form>
     </div>
   );

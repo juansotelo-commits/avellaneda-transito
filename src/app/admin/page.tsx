@@ -255,13 +255,13 @@ export default function AdminPage() {
 
   if (!authed) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-vereda/60 flex items-center justify-center p-4">
         <form onSubmit={handleLogin} className="bg-white w-full max-w-sm rounded-2xl shadow-xl p-6 space-y-4">
-          <h1 className="text-xl font-black text-slate-900">{`Panel Operativo \u00b7 ${BRAND.name}`}</h1>
+          <h1 className="font-sign font-bold text-[28px] leading-tight text-asfalto">{"Acceso del Municipio"}</h1>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email administrativo" className="w-full border rounded-xl p-3 text-sm" />
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={'Contrase\u00f1a'} className="w-full border rounded-xl p-3 text-sm" />
           {loginError && <p className="text-xs font-bold text-red-600">{loginError}</p>}
-          <button className="w-full py-3 rounded-xl bg-slate-900 text-white font-black">Ingresar</button>
+          <button className="w-full py-3 rounded-xl bg-asfalto text-white font-bold">Ingresar</button>
           <Link href="/" className="block text-center text-xs text-blue-600 font-bold">{'\u2190 Volver al mapa'}</Link>
         </form>
       </div>
@@ -269,24 +269,27 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-black text-slate-900">{`Centro de Control \u00b7 ${BRAND.name}`}</h1>
-        <Link href="/" className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Ver mapa en vivo</Link>
+    <div className="min-h-screen bg-vereda/40 p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
+      <div className="placa rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="leading-tight">
+          <h1 className="font-sign font-bold text-[30px]">{BRAND.shortName}</h1>
+          <p className="text-[14px] text-white/75">{`Centro de control, ${BRAND.city}`}</p>
+        </div>
+        <Link href="/" className="px-4 py-2.5 rounded-xl bg-vial text-asfalto text-[15px] font-bold">{'Ver el mapa'}</Link>
       </div>
       {me && <AccountBar me={me} onLoggedOut={() => { setAuthed(false); setMe(null); }} />}
       <Dashboard />
       <Inbox onChanged={loadData} myArea={me?.role === 'AREA' ? me.area : null} canDelete={me?.role === 'ADMIN'} />
       {me?.role === 'ADMIN' && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <form onSubmit={createCut} className="bg-white p-4 rounded-2xl border space-y-3">
-          <h2 className="font-black text-slate-900">Cargar corte manual</h2>
+        <form onSubmit={createCut} className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
+          <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">Cargar corte manual</h2>
           <div className="flex gap-2">
             <input required placeholder={'Dirección o esquina (ej: Mitre 1400 o Mitre y Alsina)'} value={cutAddress}
               onChange={(e) => { setCutAddress(e.target.value); setCutChosen(null); setCutMatches([]); setCutLat(''); setCutLng(''); setCutGeoStatus('idle'); setCutSearchedFor(''); setCutSaved(false); }}
               onBlur={() => void searchCutAddress()} className="flex-1 min-w-0 border rounded-xl p-2.5 text-sm" />
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => void searchCutAddress(true)}
-              className="shrink-0 px-3 rounded-xl bg-slate-100 text-slate-800 font-black text-xs">{'\u{1F4CD} Buscar'}</button>
+              className="shrink-0 px-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs">{'\u{1F4CD} Buscar'}</button>
           </div>
           {cutGeoStatus === 'buscando' && <p className="text-xs text-slate-500">{'Buscando la dirección…'}</p>}
           {cutGeoStatus === 'sin-resultado' && <p className="text-xs text-amber-700">{'No encontré esa dirección en Avellaneda. Revisá el texto o cargá latitud y longitud a mano.'}</p>}
@@ -305,7 +308,7 @@ export default function AdminPage() {
           {cutChosen && <p className="text-xs text-emerald-700 font-semibold">{`✓ Ubicación: ${cutChosen}`}</p>}
           <label className="block text-[11px] font-bold text-slate-500">
             {'Avenida (se elige sola según la dirección)'}
-            <select value={cutCorridor} onChange={(e) => setCutCorridor(e.target.value)} className="mt-1 w-full border rounded-xl p-2.5 text-sm font-normal text-slate-900">
+            <select value={cutCorridor} onChange={(e) => setCutCorridor(e.target.value)} className="mt-1 w-full border rounded-xl p-2.5 text-sm font-normal text-asfalto">
               <option value="">{'Otra calle (no es una avenida principal)'}</option>
               {AVELLANEDA_CORRIDORS.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
             </select>
@@ -318,25 +321,25 @@ export default function AdminPage() {
           <div className="grid grid-cols-2 gap-2">
             <label className="block text-[11px] font-bold text-slate-500">
               {'Desde (vac\u00edo = ahora)'}
-              <input type="datetime-local" value={cutStart} onChange={(e) => setCutStart(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-slate-900" />
+              <input type="datetime-local" value={cutStart} onChange={(e) => setCutStart(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-asfalto" />
             </label>
             <label className="block text-[11px] font-bold text-slate-500">
               {'Hasta (vac\u00edo = lo cierro a mano)'}
-              <input type="datetime-local" value={cutEnd} onChange={(e) => setCutEnd(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-slate-900" />
+              <input type="datetime-local" value={cutEnd} onChange={(e) => setCutEnd(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-asfalto" />
             </label>
           </div>
           {cutError && <p className="text-xs font-bold text-red-600">{cutError}</p>}
           {cutSaved && <p className="text-xs font-bold text-emerald-700">{'✓ Corte guardado.'}</p>}
-          <button className="w-full py-2.5 rounded-xl bg-red-600 text-white font-black text-sm">Publicar corte verificado</button>
+          <button className="w-full py-2.5 rounded-xl bg-vial text-asfalto font-bold text-sm">Publicar corte verificado</button>
         </form>
-        <form onSubmit={createSignal} className="bg-white p-4 rounded-2xl border space-y-3">
-          <h2 className="font-black text-slate-900">{'Cargar sem\u00e1foro manualmente'}</h2>
+        <form onSubmit={createSignal} className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
+          <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{'Cargar sem\u00e1foro manualmente'}</h2>
           <div className="flex gap-2">
             <input required placeholder={'Intersecci\u00f3n (ej: Av. Belgrano y G\u00fcemes)'} value={sigName}
               onChange={(e) => { setSigName(e.target.value); setSigSaved(null); setSigChosen(null); setSigMatches([]); setSigLat(''); setSigLng(''); setSigGeoStatus('idle'); setSigSearchedFor(''); }}
               onBlur={() => void searchSignalCorner()} className="flex-1 min-w-0 border rounded-xl p-2.5 text-sm" />
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => void searchSignalCorner(true)}
-              className="shrink-0 px-3 rounded-xl bg-slate-100 text-slate-800 font-black text-xs">{'\u{1F4CD} Buscar esquina'}</button>
+              className="shrink-0 px-3 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs">{'\u{1F4CD} Buscar esquina'}</button>
           </div>
           {sigGeoStatus === 'buscando' && <p className="text-xs text-slate-500">Buscando la esquina…</p>}
           {sigGeoStatus === 'sin-resultado' && <p className="text-xs text-amber-700">{'No encontr\u00e9 esa esquina en Avellaneda. Revis\u00e1 el nombre o carg\u00e1 latitud y longitud a mano.'}</p>}
@@ -346,7 +349,7 @@ export default function AdminPage() {
               <p className="text-[11px] font-bold text-slate-500">{'Encontr\u00e9 varias opciones, eleg\u00ed la correcta:'}</p>
               {sigMatches.map((m) => (
                 <button type="button" key={`${m.lat},${m.lng}`} onClick={() => chooseSignalMatch(m)}
-                  className={`w-full text-left text-xs p-2 rounded-lg border ${sigChosen === m.label && sigLat === String(m.lat) ? 'border-blue-600 bg-blue-50 font-bold' : 'border-slate-200'}`}>
+                  className={`w-full text-left text-xs p-2 rounded-lg border ${sigChosen === m.label && sigLat === String(m.lat) ? 'border-asfalto bg-vereda/60 font-bold' : 'border-slate-200'}`}>
                   {m.label}
                 </button>
               ))}
@@ -359,7 +362,7 @@ export default function AdminPage() {
           </div>
           {sigNearby.length > 0 && (
             <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 space-y-2">
-              <p className="text-xs font-black text-amber-900">{'Esta esquina ya tiene sem\u00e1foro cargado:'}</p>
+              <p className="text-xs font-bold text-amber-900">{'Esta esquina ya tiene sem\u00e1foro cargado:'}</p>
               {sigNearby.slice(0, 3).map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-2">
                   <p className="text-xs text-slate-800 min-w-0">
@@ -368,7 +371,7 @@ export default function AdminPage() {
                   </p>
                   {s.status !== 'FUNCIONANDO' && (
                     <button type="button" onClick={() => void markExistingWorking(s.id, s.intersection)}
-                      className="shrink-0 px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">{'Marcar funcionando'}</button>
+                      className="shrink-0 px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">{'Marcar funcionando'}</button>
                   )}
                 </div>
               ))}
@@ -377,21 +380,21 @@ export default function AdminPage() {
           )}
           {sigError && <p className="text-xs font-bold text-red-600">{sigError}</p>}
           {sigSaved && <p className="text-xs font-bold text-emerald-700">{sigSaved}</p>}
-          <button className={`w-full py-2.5 rounded-xl font-black text-sm ${sigNearby.length ? 'bg-white text-slate-700 border border-slate-300' : 'bg-blue-600 text-white'}`}>
+          <button className={`w-full py-2.5 rounded-xl font-bold text-sm ${sigNearby.length ? 'bg-white text-slate-700 border border-slate-300' : 'bg-asfalto text-white'}`}>
             {sigNearby.length ? 'Es otro sem\u00e1foro: agregarlo igual' : 'Agregar intersecci\u00f3n semaforizada'}
           </button>
         </form>
       </div>
       )}
       {me?.role === 'ADMIN' && (
-      <section className="bg-white p-4 rounded-2xl border space-y-3">
+      <section className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
         {upcoming.length > 0 && (
           <div className="space-y-2 pb-3 border-b">
-            <h2 className="font-black text-slate-900">{`Cortes programados (${upcoming.length})`}</h2>
+            <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{`Cortes programados (${upcoming.length})`}</h2>
             {upcoming.map((u) => (
               <div key={u.id} className="p-3 border rounded-xl flex items-center justify-between gap-2 bg-slate-50">
                 <div className="min-w-0">
-                  <p className="font-bold text-sm text-slate-900">{u.addressLabel || INCIDENT_LABELS[u.type as keyof typeof INCIDENT_LABELS] || 'Corte'}</p>
+                  <p className="font-bold text-sm text-asfalto">{u.addressLabel || INCIDENT_LABELS[u.type as keyof typeof INCIDENT_LABELS] || 'Corte'}</p>
                   <p className="text-xs text-slate-600">{u.description}</p>
                   <p className="text-xs font-bold text-slate-700">{`Desde ${fmtDate(u.startsAt)}${u.endsAt ? ` hasta ${fmtDate(u.endsAt)}` : ''}`}</p>
                 </div>
@@ -405,12 +408,12 @@ export default function AdminPage() {
           {'Link de datos para Waze for Cities (los cortes y los sem\u00e1foros que marques con falla): '}
           <a href="/api/waze" target="_blank" rel="noopener" className="font-mono underline">{'/api/waze'}</a>
         </p>
-        <h2 className="font-black text-slate-900">{`Cortes publicados por el Municipio (${incidents.filter((i) => i.sourceType === 'ADMIN').length})`}</h2>
+        <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{`Cortes publicados por el Municipio (${incidents.filter((i) => i.sourceType === 'ADMIN').length})`}</h2>
         <div className="space-y-2">
           {incidents.filter((i) => i.sourceType === 'ADMIN').map((inc) => (
             <div key={inc.id} className="p-3 border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p className="font-bold text-sm text-slate-900">{INCIDENT_LABELS[inc.type]} <span className="text-xs px-2 py-0.5 rounded bg-slate-100">{inc.status}</span></p>
+                <p className="font-bold text-sm text-asfalto">{INCIDENT_LABELS[inc.type]} <span className="text-xs px-2 py-0.5 rounded bg-slate-100">{inc.status}</span></p>
                 <p className="text-xs text-slate-600">{inc.description || inc.addressLabel || `${inc.lat}, ${inc.lng}`} - Confianza {Math.round(inc.reliability * 100)}%</p>
                 {inc.endsAt && <p className="text-xs font-bold text-slate-700">{`Se cierra solo: ${fmtDate(inc.endsAt)}`}</p>}
               </div>
@@ -423,10 +426,10 @@ export default function AdminPage() {
         </div>
       </section>
       )}
-      <section className="bg-white p-4 rounded-2xl border space-y-3">
+      <section className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-black text-slate-900">{'Sem\u00e1foros'} ({signals.length})</h2>
-          <Link href="/admin/qr" className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-black">{'\u{1F5A8} Carteles con QR'}</Link>
+          <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{'Sem\u00e1foros'} ({signals.length})</h2>
+          <Link href="/admin/qr" className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">{'\u{1F5A8} Carteles con QR'}</Link>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <input type="search" value={sigFilter} onChange={(e) => setSigFilter(e.target.value)}
@@ -458,8 +461,8 @@ export default function AdminPage() {
         {visibleSignals.length > 120 && <p className="text-xs text-slate-500">{`Hay ${visibleSignals.length - 120} m\u00e1s: busc\u00e1 por calle para encontrarlos.`}</p>}
       </section>
       {me?.role === 'ADMIN' && (
-      <section className="bg-white p-4 rounded-2xl border space-y-3">
-        <h2 className="font-black text-slate-900">{`\u{1F6AB} Prohibido estacionar (${parking.length} tramos)`}</h2>
+      <section className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
+        <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{`\u{1F6AB} Prohibido estacionar (${parking.length} tramos)`}</h2>
         <form onSubmit={createParking} className="space-y-2">
           <input required value={pkStreet} onChange={(e) => { setPkStreet(e.target.value); resetParkingSearch(); }}
             placeholder={'Calle (ej: Av. Mitre)'} className="w-full border rounded-xl p-2.5 text-sm" />
@@ -484,7 +487,7 @@ export default function AdminPage() {
           )}
           {pkError && <p className="text-xs font-bold text-red-600">{pkError}</p>}
           {pkSaved && <p className="text-xs font-bold text-emerald-700">{pkSaved}</p>}
-          <button className="w-full py-2.5 rounded-xl bg-rose-700 text-white font-black text-sm">
+          <button className="w-full py-2.5 rounded-xl bg-asfalto text-white font-bold text-sm">
             {pkFound ? 'Guardar tramo' : '\u{1F4CD} Buscar tramo'}
           </button>
         </form>

@@ -48,8 +48,8 @@ export default function Users({ me }: { me: Me }) {
   };
 
   return (
-    <section className="bg-white p-4 rounded-2xl border space-y-3">
-      <h2 className="font-black text-slate-900">{`Cuentas de empleados (${users.filter((u) => u.active).length} activas)`}</h2>
+    <section className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
+      <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{`Cuentas de empleados (${users.filter((u) => u.active).length} activas)`}</h2>
       <p className="text-xs text-slate-500">
         {me.isMain
           ? 'Tu cuenta es la del administrador principal (configurada en Vercel): no aparece en esta lista y no se puede desactivar.'
@@ -65,14 +65,14 @@ export default function Users({ me }: { me: Me }) {
         <select value={area} onChange={(e) => setArea(e.target.value)} disabled={role === 'ADMIN'} className="border rounded-lg p-2 text-sm font-bold disabled:opacity-40">
           {AREAS.map((a) => <option key={a} value={a}>{a}</option>)}
         </select>
-        <button className="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-black">Crear cuenta</button>
+        <button className="px-3 py-2 rounded-lg bg-asfalto text-white text-xs font-bold">Crear cuenta</button>
       </form>
       {error && <p className="text-xs font-bold text-red-600">{error}</p>}
       {shown && (
         <div className="p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-sm space-y-1">
-          <p className="font-black text-emerald-900">{'Contraseña temporal (se muestra una sola vez)'}</p>
+          <p className="font-bold text-emerald-900">{'Contraseña temporal (se muestra una sola vez)'}</p>
           <p className="text-slate-800">{`Usuario: ${shown.email}`}</p>
-          <p className="font-mono text-lg font-black tracking-wider text-slate-900">{shown.password}</p>
+          <p className="font-mono text-lg font-bold tracking-wider text-asfalto">{shown.password}</p>
           <p className="text-xs text-slate-600">{'Pásasela por un canal privado. Al entrar, el empleado puede cambiarla desde "Cambiar contraseña".'}</p>
           <button onClick={() => setShown(null)} className="text-xs font-bold underline">{'Ya la guardé'}</button>
         </div>
@@ -82,7 +82,7 @@ export default function Users({ me }: { me: Me }) {
         {users.map((u) => (
           <div key={u.id} className={`p-3 flex flex-wrap items-center justify-between gap-2 ${u.active ? '' : 'opacity-50'}`}>
             <div className="min-w-0">
-              <p className="font-bold text-sm text-slate-900">{u.name} <span className="text-xs font-normal text-slate-500">{u.email}</span></p>
+              <p className="font-bold text-sm text-asfalto">{u.name} <span className="text-xs font-normal text-slate-500">{u.email}</span></p>
               <p className="text-xs text-slate-500">{`${u.role === 'ADMIN' ? 'Administrador' : `Área ${u.area}`} · último ingreso: ${fmt(u.lastLoginAt)}${u.active ? '' : ' · desactivada'}`}</p>
             </div>
             <div className="flex flex-wrap gap-2">

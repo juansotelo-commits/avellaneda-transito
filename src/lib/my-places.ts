@@ -24,7 +24,7 @@ const meters = (a: { lat: number; lng: number }, b: { lat: number; lng: number }
 // Lo que conviene avisar: cortes, accidentes, inundaciones, obras y semáforos con falla.
 const INCIDENT_TYPES = new Set(['CALLE_CORTADA', 'AVENIDA_CORTADA', 'ACCIDENTE', 'ANIEGO', 'OBRA', 'TRANSITO_DETENIDO']);
 const LIVE_KINDS = new Set(['CORTE', 'ACCIDENTE', 'INUNDACION', 'OBRA']);
-const SIGNAL_TEXT: Record<string, string> = { APAGADO: 'Semáforo apagado', TILDADO: 'Semáforo titilando', IRREGULAR: 'Semáforo con fallas' };
+const SIGNAL_TEXT: Record<string, string> = { APAGADO: 'Semáforo apagado', TILDADO: 'Semáforo tildado', IRREGULAR: 'Semáforo con fallas' };
 
 export function issuesNear(
   place: { lat: number; lng: number },

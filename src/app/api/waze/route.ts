@@ -43,7 +43,7 @@ export async function GET() {
     }
   }
   for (const s of signals) {
-    const label = s.status === 'APAGADO' ? 'Semáforo apagado' : s.status === 'TILDADO' ? 'Semáforo titilando' : 'Semáforo con fallas';
+    const label = s.status === 'APAGADO' ? 'Semáforo apagado' : s.status === 'TILDADO' ? 'Semáforo tildado' : 'Semáforo con fallas';
     incidents.push({
       id: `semaforo-${s.id}`, type: 'HAZARD', subtype: 'HAZARD_ON_ROAD_TRAFFIC_LIGHT_FAULT',
       polyline: polyline([[s.lng, s.lat], [s.lng, s.lat]]), direction: 'ONE_DIRECTION',

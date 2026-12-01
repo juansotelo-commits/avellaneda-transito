@@ -46,20 +46,20 @@ export default function QrSheetPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-vereda/40">
       {/* Controles: no salen en la impresión */}
       <div className="print:hidden max-w-4xl mx-auto p-4 sm:p-8 space-y-4">
-        <Link href="/admin" className="text-sm font-bold text-blue-700">{'← Volver al Admin'}</Link>
-        <h1 className="text-2xl font-black text-slate-900">{'Carteles con QR para semáforos'}</h1>
+        <Link href="/admin" className="text-sm font-bold text-asfalto underline">{'← Volver al Admin'}</Link>
+        <h1 className="font-sign font-bold text-[32px] leading-tight text-asfalto">{'Carteles con QR para semáforos'}</h1>
         <p className="text-sm text-slate-600">{'Elegí los semáforos, tocá Imprimir y pegá cada cartel en su poste. Al escanearlo, el vecino abre la app en ese semáforo y puede reportarlo.'}</p>
         <div className="flex flex-col sm:flex-row gap-2">
           <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={'Buscar por calle (ej.: Mitre)'}
             className="flex-1 border rounded-xl p-2.5 text-sm" />
           <button onClick={() => setSelected(new Set([...selected, ...matches.map((s) => s.id)]))}
-            className="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-black">{`Elegir los ${matches.length} de la búsqueda`}</button>
-          <button onClick={() => setSelected(new Set())} className="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-black">{'Ninguno'}</button>
+            className="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">{`Elegir los ${matches.length} de la búsqueda`}</button>
+          <button onClick={() => setSelected(new Set())} className="px-3 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">{'Ninguno'}</button>
           <button onClick={() => window.print()} disabled={!toPrint.length}
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-black disabled:opacity-40">{`Imprimir (${toPrint.length})`}</button>
+            className="px-4 py-2 rounded-xl bg-asfalto text-white text-sm font-bold disabled:opacity-40">{`Imprimir (${toPrint.length})`}</button>
         </div>
         <div className="max-h-72 overflow-y-auto border rounded-xl bg-white divide-y">
           {matches.slice(0, 300).map((s) => (
@@ -75,11 +75,11 @@ export default function QrSheetPage() {
       {/* Carteles: 2 columnas x 3 filas por hoja A4 */}
       <div className="max-w-4xl mx-auto px-4 pb-8 print:p-0 grid grid-cols-2 gap-4 print:gap-0">
         {toPrint.map((s) => (
-          <div key={s.id} className="bg-white border-2 border-slate-900 rounded-2xl print:rounded-none p-4 flex flex-col items-center text-center gap-2 break-inside-avoid print:h-[99mm]">
-            <p className="text-lg font-black leading-tight text-slate-900">{'¿Este semáforo no anda?'}</p>
+          <div key={s.id} className="bg-white border-2 border-asfalto rounded-2xl print:rounded-none p-4 flex flex-col items-center text-center gap-2 break-inside-avoid print:h-[99mm]">
+            <p className="text-lg font-bold leading-tight text-asfalto">{'¿Este semáforo no anda?'}</p>
             <p className="text-sm font-bold text-slate-700">{'Escaneá y avisá en 1 minuto'}</p>
             <div className="w-40 h-40" dangerouslySetInnerHTML={{ __html: svgs[s.id] ?? '' }} />
-            <p className="text-sm font-black text-slate-900">{s.intersection}</p>
+            <p className="text-sm font-bold text-asfalto">{s.intersection}</p>
             <p className="text-[11px] text-slate-600">{`${BRAND.name} · ${BRAND.tagline}`}</p>
           </div>
         ))}

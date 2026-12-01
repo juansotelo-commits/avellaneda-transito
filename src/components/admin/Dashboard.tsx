@@ -15,7 +15,7 @@ interface Stats {
 }
 
 const PERIODS = [7, 30, 90, 365];
-const BAR = '#2563eb';
+const BAR = '#262B30';
 
 function duration(h: number | null) {
   if (h === null) return '—';
@@ -34,7 +34,7 @@ function Bars({ rows }: { rows: { label: string; n: number }[] }) {
           <span className="h-3 rounded-sm bg-slate-100 overflow-hidden">
             <span className="block h-full rounded-sm" style={{ width: `${(r.n / max) * 100}%`, backgroundColor: BAR }} />
           </span>
-          <span className="text-right font-bold text-slate-900 tabular-nums">{r.n}</span>
+          <span className="text-right font-bold text-asfalto tabular-nums">{r.n}</span>
         </li>
       ))}
     </ul>
@@ -63,17 +63,17 @@ export default function Dashboard() {
   const weekLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' });
 
   return (
-    <section className="bg-white p-4 rounded-2xl border space-y-4">
+    <section className="bg-white p-4 rounded-2xl border border-vereda space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-black text-slate-900">Tablero</h2>
+        <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">Tablero</h2>
         <div className="flex flex-wrap items-center gap-1">
           {PERIODS.map((d) => (
             <button key={d} onClick={() => setDays(d)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-black border ${days === d ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700'}`}>
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${days === d ? 'bg-asfalto text-white border-asfalto' : 'bg-white text-slate-700'}`}>
               {d === 365 ? '1 año' : `${d} días`}
             </button>
           ))}
-          <a href={`/api/admin/export?days=${days}`} className="ml-1 px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-600 text-white">
+          <a href={`/api/admin/export?days=${days}`} className="ml-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white">
             {'⬇ Descargar Excel'}
           </a>
         </div>
@@ -86,7 +86,7 @@ export default function Dashboard() {
             {tiles.map((x) => (
               <div key={x.label} className="rounded-xl border border-slate-200 p-3">
                 <p className="text-[11px] font-bold text-slate-500 leading-tight">{x.label}</p>
-                <p className="text-xl font-black text-slate-900 tabular-nums">{x.value}</p>
+                <p className="text-xl font-bold text-asfalto tabular-nums">{x.value}</p>
                 {x.hint && <p className="text-[10px] text-slate-400">{x.hint}</p>}
               </div>
             ))}
@@ -96,15 +96,15 @@ export default function Dashboard() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <h3 className="text-xs font-black uppercase text-slate-500">Reportes por semana</h3>
+                <h3 className="text-xs font-bold uppercase text-slate-500">Reportes por semana</h3>
                 <Bars rows={stats.perWeek.map((w) => ({ label: `Semana del ${weekLabel(w.week)}`, n: w.n }))} />
               </div>
               <div className="space-y-2">
-                <h3 className="text-xs font-black uppercase text-slate-500">Por tipo de problema</h3>
+                <h3 className="text-xs font-bold uppercase text-slate-500">Por tipo de problema</h3>
                 <Bars rows={stats.byType.map((x) => ({ label: INCIDENT_LABELS[x.type as IncidentType] ?? x.type, n: x.n }))} />
               </div>
               <div className="space-y-2">
-                <h3 className="text-xs font-black uppercase text-slate-500">{'Por área'}</h3>
+                <h3 className="text-xs font-bold uppercase text-slate-500">{'Por área'}</h3>
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="text-left text-slate-500"><th className="font-bold py-1">{'Área'}</th><th className="font-bold text-right">Abiertos</th><th className="font-bold text-right">Resueltos</th><th className="font-bold text-right">Tiempo típico</th></tr>
@@ -122,7 +122,7 @@ export default function Dashboard() {
                 </table>
               </div>
               <div className="space-y-2">
-                <h3 className="text-xs font-black uppercase text-slate-500">{'Semáforos con más reportes'}</h3>
+                <h3 className="text-xs font-bold uppercase text-slate-500">{'Semáforos con más reportes'}</h3>
                 {stats.topSignals.length === 0
                   ? <p className="text-xs text-slate-500">{'Ningún reporte de semáforo en este período.'}</p>
                   : <Bars rows={stats.topSignals.map((s) => ({ label: s.intersection, n: s.reports }))} />}

@@ -79,9 +79,9 @@ export default function Inbox({ onChanged, myArea = null, canDelete = true }: { 
   const openCount = (counts.NUEVO ?? 0) + (counts.ASIGNADO ?? 0) + (counts.EN_REPARACION ?? 0);
 
   return (
-    <section className="bg-white p-4 rounded-2xl border space-y-3">
+    <section className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-black text-slate-900">{`Bandeja de reclamos (${openCount} abiertos)`}</h2>
+        <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{`Bandeja de reclamos (${openCount} abiertos)`}</h2>
         <div className="flex gap-1 text-[11px] font-bold">
           {(['NUEVO', 'ASIGNADO', 'EN_REPARACION'] as WorkStatus[]).map((s) => (
             <span key={s} className={`px-2 py-0.5 rounded ${BADGE[s]}`}>{`${WORK_STATUS_LABEL[s]}: ${counts[s] ?? 0}`}</span>
@@ -91,7 +91,7 @@ export default function Inbox({ onChanged, myArea = null, canDelete = true }: { 
       <div className="flex flex-wrap gap-2">
         {VIEWS.map((v) => (
           <button key={v.key} onClick={() => { setView(v.key); setLoading(true); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-black border ${view === v.key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700'}`}>
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${view === v.key ? 'bg-asfalto text-white border-asfalto' : 'bg-white text-slate-700'}`}>
             {v.label}
           </button>
         ))}
@@ -113,7 +113,7 @@ export default function Inbox({ onChanged, myArea = null, canDelete = true }: { 
               <button onClick={() => { setOpenId(expanded ? null : r.id); setNoteText(''); }}
                 className="w-full text-left p-3 flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-bold text-sm text-slate-900">
+                  <p className="font-bold text-sm text-asfalto">
                     {INCIDENT_LABELS[r.type] ?? 'Reporte'}
                     <span className={`ml-2 text-[11px] px-2 py-0.5 rounded ${BADGE[r.workStatus]}`}>{WORK_STATUS_LABEL[r.workStatus]}</span>
                   </p>
@@ -140,14 +140,14 @@ export default function Inbox({ onChanged, myArea = null, canDelete = true }: { 
                     <label className="text-[11px] font-bold text-slate-500">
                       Estado
                       <select disabled={busy} value={r.workStatus} onChange={(e) => void patch(r.id, { workStatus: e.target.value })}
-                        className="mt-1 w-full border rounded-lg p-2 text-sm font-bold text-slate-900">
+                        className="mt-1 w-full border rounded-lg p-2 text-sm font-bold text-asfalto">
                         {WORK_STATUSES.map((s) => <option key={s} value={s}>{WORK_STATUS_LABEL[s]}</option>)}
                       </select>
                     </label>
                     <label className="text-[11px] font-bold text-slate-500">
                       Área responsable
                       <select disabled={busy} value={r.assignedArea ?? ''} onChange={(e) => void patch(r.id, { assignedArea: e.target.value || null })}
-                        className="mt-1 w-full border rounded-lg p-2 text-sm font-bold text-slate-900">
+                        className="mt-1 w-full border rounded-lg p-2 text-sm font-bold text-asfalto">
                         <option value="">Sin asignar</option>
                         {areaOptions.map((a) => <option key={a} value={a}>{a}</option>)}
                       </select>
@@ -165,12 +165,12 @@ export default function Inbox({ onChanged, myArea = null, canDelete = true }: { 
                       <input value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={500}
                         placeholder="Ej: Cuadrilla enviada, falta repuesto…" className="flex-1 border rounded-lg p-2 text-sm" />
                       <button disabled={busy || !noteText.trim()} onClick={async () => { if (await patch(r.id, { note: noteText })) setNoteText(''); }}
-                        className="px-3 rounded-lg bg-slate-900 text-white text-xs font-black disabled:opacity-40">Agregar</button>
+                        className="px-3 rounded-lg bg-asfalto text-white text-xs font-bold disabled:opacity-40">Agregar</button>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {r.status === 'ACTIVO' && (
-                      <button onClick={() => void confirmOnMap(r.id)} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Confirmar en el mapa</button>
+                      <button onClick={() => void confirmOnMap(r.id)} className="px-3 py-1.5 rounded-lg bg-asfalto text-white text-xs font-bold">Confirmar en el mapa</button>
                     )}
                     {canDelete && (
                       <button onClick={() => void remove(r.id)} className="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Eliminar falso</button>
