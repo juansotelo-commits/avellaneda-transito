@@ -10,6 +10,7 @@ import AddressSearch, { type SearchPlace } from '@/components/AddressSearch';
 import MapLegend from '@/components/MapLegend';
 import InstallPrompt from '@/components/InstallPrompt';
 import ShareButton from '@/components/ShareButton';
+import MyZone from '@/components/MyZone';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
 import { BRAND } from '@/lib/brand';
 
@@ -266,6 +267,8 @@ export default function HomePage() {
           onSelect={(place) => { setShowAccessDrawer(false); setSearchPlace(place); }}
           onClear={() => setSearchPlace(null)}
         />
+        <MyZone incidents={data?.incidents ?? []} signals={data?.signals ?? []} live={liveIncidents}
+          searchPlace={searchPlace} userLocation={userLocation} onFocus={(c) => setFocusCoords({ lat: c.lat, lng: c.lng })} />
       </header>
       {pickLocationMode && (
         <div className="absolute top-48 left-1/2 -translate-x-1/2 z-30 bg-blue-600 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3">
