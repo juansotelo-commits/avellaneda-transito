@@ -23,105 +23,105 @@ model Municipality {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  displayName  String?
-  email        String?  @unique
-  deviceHash   String?  @unique
-  role         String   @default("CITIZEN")
-  trustScore   Float    @default(1.0)
-  createdAt    DateTime @default(now())
+  id          String   @id @default(cuid())
+  displayName String?
+  email       String?  @unique
+  deviceHash  String?  @unique
+  role        String   @default("CITIZEN")
+  trustScore  Float    @default(1.0)
+  createdAt   DateTime @default(now())
 
-  reports      IncidentReport[]
-  votes        ReportVote[]
+  reports IncidentReport[]
+  votes   ReportVote[]
 }
 
 model RoadCorridor {
-  id              String   @id @default(cuid())
+  id              String       @id @default(cuid())
   municipalityId  String
   municipality    Municipality @relation(fields: [municipalityId], references: [id])
-  code            String   @unique
+  code            String       @unique
   name            String
   category        String
-  isCabaAccess    Boolean  @default(false)
+  isCabaAccess    Boolean      @default(false)
   coordinatesJson String
   centerLat       Float
   centerLng       Float
   manualStatus    String?
-  updatedAt       DateTime @updatedAt
+  updatedAt       DateTime     @updatedAt
 }
 
 model TrafficSignal {
-  id              String   @id @default(cuid())
-  municipalityId  String
-  municipality    Municipality @relation(fields: [municipalityId], references: [id])
-  intersection    String
-  corridorCode    String?
-  lat             Float
-  lng             Float
-  status          String   @default("SIN_INFORMACION")
-  sourceType      String   @default("CITIZEN")
-  externalApiId   String?
-  reportCount     Int      @default(0)
-  lastReportedAt  DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id             String       @id @default(cuid())
+  municipalityId String
+  municipality   Municipality @relation(fields: [municipalityId], references: [id])
+  intersection   String
+  corridorCode   String?
+  lat            Float
+  lng            Float
+  status         String       @default("SIN_INFORMACION")
+  sourceType     String       @default("CITIZEN")
+  externalApiId  String?
+  reportCount    Int          @default(0)
+  lastReportedAt DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  incidents       IncidentReport[]
+  incidents IncidentReport[]
 }
 
 model IncidentReport {
-  id              String   @id @default(cuid())
-  municipalityId  String
-  municipality    Municipality @relation(fields: [municipalityId], references: [id])
-  userId          String?
-  user            User?    @relation(fields: [userId], references: [id])
-  corridorCode    String?
-  signalId        String?
-  signal          TrafficSignal? @relation(fields: [signalId], references: [id])
-  type            String
-  severity        Int      @default(2)
-  description     String?
-  photoUrl        String?
-  lat             Float
-  lng             Float
-  addressLabel    String?
-  status          String   @default("ACTIVO")
-  sourceType      String   @default("CITIZEN")
-  confirmations   Int      @default(1)
-  resolutions     Int      @default(0)
-  reliability     Float    @default(0.45)
-  reportedAt      DateTime @default(now())
-  lastActivityAt  DateTime @default(now())
-  resolvedAt      DateTime?
+  id             String         @id @default(cuid())
+  municipalityId String
+  municipality   Municipality   @relation(fields: [municipalityId], references: [id])
+  userId         String?
+  user           User?          @relation(fields: [userId], references: [id])
+  corridorCode   String?
+  signalId       String?
+  signal         TrafficSignal? @relation(fields: [signalId], references: [id])
+  type           String
+  severity       Int            @default(2)
+  description    String?
+  photoUrl       String?
+  lat            Float
+  lng            Float
+  addressLabel   String?
+  status         String         @default("ACTIVO")
+  sourceType     String         @default("CITIZEN")
+  confirmations  Int            @default(1)
+  resolutions    Int            @default(0)
+  reliability    Float          @default(0.45)
+  reportedAt     DateTime       @default(now())
+  lastActivityAt DateTime       @default(now())
+  resolvedAt     DateTime?
   // Cortes programados: se muestran desde startsAt y se cierran solos en endsAt.
-  startsAt        DateTime?
-  endsAt          DateTime?
+  startsAt       DateTime?
+  endsAt         DateTime?
   // Seguimiento: número corto que recibe el vecino para ver el estado de su reporte.
-  trackingCode    String?
+  trackingCode   String?
   // Bandeja de reclamos del Municipio: NUEVO, ASIGNADO, EN_REPARACION, RESUELTO, DESCARTADO.
-  workStatus      String   @default("NUEVO")
-  assignedArea    String?
-  notes           ReportNote[]
-  photos          ReportPhoto[]
+  workStatus     String         @default("NUEVO")
+  assignedArea   String?
+  notes          ReportNote[]
+  photos         ReportPhoto[]
 
-  votes           ReportVote[]
+  votes          ReportVote[]
   // Huella cifrada de la conexión que lo envió (para el límite de reportes por persona).
-  reporterIpHash  String?
+  reporterIpHash String?
 
   @@index([reporterIpHash, reportedAt])
   @@index([trackingCode])
 }
 
 model ReportVote {
-  id         String   @id @default(cuid())
-  reportId   String
-  report     IncidentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  userId     String?
-  user       User?    @relation(fields: [userId], references: [id])
-  voterKey   String
-  voteType   String
-  ipHash     String?
-  createdAt  DateTime @default(now())
+  id        String         @id @default(cuid())
+  reportId  String
+  report    IncidentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id])
+  voterKey  String
+  voteType  String
+  ipHash    String?
+  createdAt DateTime       @default(now())
 
   @@unique([reportId, voterKey])
   @@index([ipHash, createdAt])
@@ -140,7 +140,7 @@ model StatusHistory {
 
 // Tramos de calle donde está prohibido estacionar (cargados desde Admin o traídos de OpenStreetMap).
 model ParkingRestriction {
-  id              String   @id @default(cuid())
+  id              String       @id @default(cuid())
   municipalityId  String
   municipality    Municipality @relation(fields: [municipalityId], references: [id])
   street          String
@@ -149,22 +149,22 @@ model ParkingRestriction {
   schedule        String?
   notes           String?
   coordinatesJson String
-  sourceType      String   @default("ADMIN")
-  externalApiId   String?  @unique
+  sourceType      String       @default("ADMIN")
+  externalApiId   String?      @unique
   // Los de OpenStreetMap no se borran al quitarlos: se ocultan, para que no vuelvan en la próxima carga.
-  hidden          Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  hidden          Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 }
 
 // Notas internas de la bandeja de reclamos (no se muestran a los vecinos).
 model ReportNote {
-  id        String   @id @default(cuid())
+  id        String         @id @default(cuid())
   reportId  String
   report    IncidentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
   text      String
   author    String
-  createdAt DateTime @default(now())
+  createdAt DateTime       @default(now())
 
   @@index([reportId])
 }
@@ -172,12 +172,12 @@ model ReportNote {
 // Fotos de los reportes, guardadas aparte: así el mapa no descarga todas las fotos cada vez
 // que se actualiza. El reporte guarda solo el link (/api/photos/<id>).
 model ReportPhoto {
-  id        String   @id @default(cuid())
+  id        String         @id @default(cuid())
   reportId  String
   report    IncidentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
   mimeType  String
   data      Bytes
-  createdAt DateTime @default(now())
+  createdAt DateTime       @default(now())
 
   @@index([reportId])
 }
