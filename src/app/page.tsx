@@ -12,6 +12,7 @@ import ShareButton from '@/components/ShareButton';
 import SignalHistoryLine from '@/components/SignalHistoryLine';
 import MyZone from '@/components/MyZone';
 import AppHeader from '@/components/AppHeader';
+import { barrioAt, type BarrioStatus } from '@/lib/barrios';
 import LayersMenu from '@/components/LayersMenu';
 import { INCIDENT_LABELS, TRAFFIC_COLOR_MAP, type CorridorDTO, type IncidentDTO, type LiveTrafficResponse, type OverallStatus, type SignalDTO } from '@/types/traffic';
 import { BRAND } from '@/lib/brand';
@@ -24,6 +25,7 @@ interface OverviewResponse {
   avellanedaAhora: { status: OverallStatus; label: string; emoji: string; activeCount: number; cutsCount: number; summary: string };
   corridors: CorridorDTO[]; cabaAccesses: CorridorDTO[]; signals: SignalDTO[]; incidents: IncidentDTO[];
   updatedAt?: string;
+  barrios?: BarrioStatus[];
 }
 
 const SIGNAL_STATUS_COLOR: Record<string, string> = {
@@ -250,7 +252,9 @@ export default function HomePage() {
         </div>
       )}
       <header className="absolute top-3 left-3 right-14 z-20 flex flex-col gap-2 max-w-md pointer-events-none">
-        <AppHeader status={data?.avellanedaAhora ?? null} liveUpdatedAt={live?.enabled ? live.updatedAt : null} />
+        <AppHeader status={data?.avellanedaAhora ?? null} liveUpdatedAt={live?.enabled ? live.updatedAt : null}
+          barrios={data?.barrios ?? []} userBarrio={userLocation ? barrioAt(userLocation.lng, userLocation.lat)?.name ?? null : null}
+          onFocusBarrio={(b) => setFocusCoords({ lat: b.lat, lng: b.lng })} />
         {offline && (
           <p role="status" className="pointer-events-auto bg-asfalto text-white rounded-xl px-3 py-2 text-[13px] shadow-lg">
             <span className="font-bold text-vial">{'Sin conexión. '}</span>

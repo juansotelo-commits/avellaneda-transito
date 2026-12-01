@@ -1,5 +1,6 @@
 import { NextResponse, connection } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { occurrences } from '@/lib/recurring';
 import { cifsTime, closureSubtype, polyline, segmentAround, shortText, type WazeIncident } from '@/lib/waze-feed';
 
 // Feed público para Waze for Cities. Waze lo consulta cada pocos minutos.
@@ -15,22 +16,27 @@ export async function GET() {
     prisma.roadCorridor.findMany({ select: { code: true, name: true, coordinatesJson: true } }),
     prisma.trafficSignal.findMany({ where: { sourceType: 'ADMIN', status: { in: ['APAGADO', 'TILDADO', 'IRREGULAR'] } } }),
   ]);
+  const recurring = await prisma.recurringCut.findMany({ where: { active: true } });
 
   const incidents: WazeIncident[] = [];
-  for (const c of cuts) {
+  // Un corte (puntual o una vez de uno que se repite) en formato CIFS.
+  const pushCut = (c: {
+    id: string; corridorCode: string | null; lat: number; lng: number; description: string | null; addressLabel: string | null;
+    start: Date; end: Date | null; created: Date; updated: Date;
+  }) => {
     const corridor = corridors.find((x) => x.code === c.corridorCode);
     let line: [number, number][] = [];
     try { line = corridor ? JSON.parse(corridor.coordinatesJson) : []; } catch { line = []; }
     const seg = corridor ? segmentAround(line, [c.lng, c.lat]) : null;
     const text = c.description ?? '';
     const common = {
-      id: `corte-${c.id}`,
+      id: c.id,
       street: (corridor?.name.replace(/\s*\(.*?\)\s*/g, ' ').trim()) || c.addressLabel || 'Calle',
-      starttime: cifsTime(c.startsAt ?? c.reportedAt),
-      ...(c.endsAt ? { endtime: cifsTime(c.endsAt) } : {}),
+      starttime: cifsTime(c.start),
+      ...(c.end ? { endtime: cifsTime(c.end) } : {}),
       description: shortText(text || 'Corte de tránsito'),
-      creationtime: cifsTime(c.reportedAt),
-      updatetime: cifsTime(c.lastActivityAt),
+      creationtime: cifsTime(c.created),
+      updatetime: cifsTime(c.updated),
     };
     if (seg) {
       // Corte sobre una avenida del mapa: cierre real del tramo, en las dos manos.
@@ -40,6 +46,17 @@ export async function GET() {
       const p = polyline([[c.lng, c.lat], [c.lng, c.lat]]);
       incidents.push({ ...common, type: 'HAZARD', subtype: 'HAZARD_ON_ROAD', polyline: p, direction: 'ONE_DIRECTION',
         description: shortText(`Calle cortada${text ? `: ${text}` : ''}`) });
+    }
+  };
+  for (const c of cuts) {
+    pushCut({ id: `corte-${c.id}`, corridorCode: c.corridorCode, lat: c.lat, lng: c.lng, description: c.description, addressLabel: c.addressLabel,
+      start: c.startsAt ?? c.reportedAt, end: c.endsAt, created: c.reportedAt, updated: c.lastActivityAt });
+  }
+  // Cortes que se repiten: la vez vigente y la próxima, si empieza en las próximas 24 horas.
+  for (const r of recurring) {
+    for (const occ of occurrences(r, now, 2).filter((o) => o.start.getTime() - now.getTime() < 24 * 3600_000)) {
+      pushCut({ id: `rec-${r.id}-${occ.start.toISOString().slice(0, 10)}`, corridorCode: r.corridorCode, lat: r.lat, lng: r.lng,
+        description: r.description, addressLabel: r.addressLabel, start: occ.start, end: occ.end, created: r.createdAt, updated: r.createdAt });
     }
   }
   for (const s of signals) {

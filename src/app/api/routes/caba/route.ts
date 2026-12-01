@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { analyzeRoutesToCaba } from '@/lib/caba-router';
 import { toIncidentDTO } from '@/lib/incident-dto';
 import { getLiveTraffic } from '@/lib/live-traffic';
+import { activeRecurringIncidents } from '@/lib/recurring-incidents';
 import type { IncidentDTO, SignalDTO } from '@/types/traffic';
 
 // Recomendación de ruta hacia CABA. Se guarda 1 minuto en la CDN (por origen y destino).
@@ -15,8 +16,8 @@ export async function GET(req: NextRequest) {
   });
   const signalsRaw = await prisma.trafficSignal.findMany();
 
-  const incidents: IncidentDTO[] = incidentsRaw
-    .map(toIncidentDTO)
+  const recurring = await activeRecurringIncidents().catch(() => []);
+  const incidents: IncidentDTO[] = [...incidentsRaw.map(toIncidentDTO), ...recurring]
     .filter((i) => i.reliability >= 0.2);
 
   const signals: SignalDTO[] = signalsRaw.map((s) => ({

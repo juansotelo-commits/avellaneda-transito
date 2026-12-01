@@ -191,3 +191,50 @@ describe('Ir a CABA', async () => {
     expect(out.trafficLevel).toBe('NORMAL');
   });
 });
+
+describe('cortes que se repiten', async () => {
+  const { currentOccurrence, occurrences, describeRecurrence } = await import('@/lib/recurring');
+  const feria = { days: '6', startTime: '08:00', endTime: '14:00', active: true };
+  // Sábado 5/12/2026, 10:00 de Argentina = 13:00 UTC.
+  const sabado10 = new Date('2026-12-05T13:00:00Z');
+  it('está vigente dentro del horario del día elegido', () => {
+    const occ = currentOccurrence(feria, sabado10)!;
+    expect(occ.start.toISOString()).toBe('2026-12-05T11:00:00.000Z');
+    expect(occ.end.toISOString()).toBe('2026-12-05T17:00:00.000Z');
+  });
+  it('no está vigente fuera de horario ni otro día', () => {
+    expect(currentOccurrence(feria, new Date('2026-12-05T18:00:00Z'))).toBeNull();
+    expect(currentOccurrence(feria, new Date('2026-12-06T13:00:00Z'))).toBeNull();
+    expect(currentOccurrence({ ...feria, active: false }, sabado10)).toBeNull();
+  });
+  it('un corte que cruza la medianoche sigue al día siguiente', () => {
+    const noche = { days: '5', startTime: '22:00', endTime: '02:00', active: true };
+    // Sábado 1:00 de Argentina = 04:00 UTC: sigue el corte del viernes.
+    expect(currentOccurrence(noche, new Date('2026-12-05T04:00:00Z'))).not.toBeNull();
+  });
+  it('calcula la próxima vez y lo describe en palabras', () => {
+    const next = occurrences(feria, new Date('2026-12-01T12:00:00Z'))[0];
+    expect(next.start.toISOString()).toBe('2026-12-05T11:00:00.000Z');
+    expect(describeRecurrence({ days: '0,6', startTime: '08:00', endTime: '14:00' })).toBe('Todos los sábados y domingos de 08:00 a 14:00');
+  });
+});
+
+describe('estado por barrio', async () => {
+  const { barrioAt, barrioStatuses, BARRIOS } = await import('@/lib/barrios');
+  it('reconoce las 7 localidades por su ubicación', () => {
+    expect(BARRIOS).toHaveLength(7);
+    expect(barrioAt(-58.3146, -34.6984)?.name).toBe('Wilde');
+    expect(barrioAt(-58.3471, -34.6522)?.name).toBe('Dock Sud');
+    expect(barrioAt(-58.3463, -34.6808)?.name).toBe('Sarandí');
+    expect(barrioAt(-58.3883, -34.6697)?.name).toBe('Piñeyro');
+    expect(barrioAt(-58.50, -34.60)).toBeNull();
+  });
+  it('un corte complica solo su barrio', () => {
+    const cut = { id: 'c1', corridorCode: null, signalId: null, type: 'CALLE_CORTADA', severity: 3, description: null, photoUrl: null,
+      lat: -34.6984, lng: -58.3146, addressLabel: null, status: 'VERIFICADO', sourceType: 'ADMIN', confirmations: 1, resolutions: 0,
+      reliability: 1, reportedAt: '', lastActivityAt: '' } as never;
+    const out = barrioStatuses({ incidents: [cut], signals: [], live: [] });
+    expect(out.find((b) => b.name === 'Wilde')).toMatchObject({ level: 'COMPLICADO', summary: '1 corte' });
+    expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(6);
+  });
+});

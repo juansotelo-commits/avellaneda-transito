@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { toIncidentDTO } from '@/lib/incident-dto';
+import { activeRecurringIncidents } from '@/lib/recurring-incidents';
+import { barrioStatuses } from '@/lib/barrios';
 import { getLiveTraffic } from '@/lib/live-traffic';
 import { computeAvellanedaAhora } from '@/lib/avellaneda-status';
 import type { CorridorDTO, IncidentDTO, SignalDTO, TrafficLevel } from '@/types/traffic';
@@ -43,8 +45,8 @@ export async function GET() {
       }),
     ]);
 
-    const incidents: IncidentDTO[] = incidentsRaw
-      .map(toIncidentDTO)
+    const recurring = await activeRecurringIncidents(now).catch(() => []);
+    const incidents: IncidentDTO[] = [...incidentsRaw.map(toIncidentDTO), ...recurring]
       .filter((i) => i.reliability >= 0.2);
 
     const signals: SignalDTO[] = signalsRaw.map((s) => ({
@@ -73,6 +75,8 @@ export async function GET() {
     const live = await getLiveTraffic().catch(() => null);
     const liveIncidents = live?.enabled && live.updatedAt ? live.incidents : null;
     const avellanedaAhora = computeAvellanedaAhora(incidents, corridors, liveIncidents);
+    // Estado de cada localidad (Avellaneda Centro, Dock Sud, Sarandí, ...).
+    const barrios = barrioStatuses({ incidents, signals, live: liveIncidents ?? [] });
 
     return NextResponse.json({
       avellanedaAhora,
@@ -80,6 +84,7 @@ export async function GET() {
       signals,
       incidents,
       cabaAccesses,
+      barrios,
       updatedAt: new Date().toISOString(),
     }, {
       // La CDN de Vercel guarda la respuesta 15 s y se la da a todos los que la pidan en ese lapso:

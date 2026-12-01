@@ -196,3 +196,23 @@ model AdminUser {
   createdAt    DateTime  @default(now())
   lastLoginAt  DateTime?
 }
+
+// Cortes que se repiten todas las semanas (ferias, actos, cortes de los domingos).
+// No se guardan como reportes: en cada consulta se calcula si alguno está vigente ahora.
+model RecurringCut {
+  id             String   @id @default(cuid())
+  municipalityId String
+  description    String
+  addressLabel   String?
+  corridorCode   String?
+  lat            Float
+  lng            Float
+  // Días de la semana, separados por coma: 0 = domingo ... 6 = sábado.
+  days           String
+  // Hora de Argentina, "HH:MM".
+  startTime      String
+  endTime        String
+  active         Boolean  @default(true)
+  createdBy      String
+  createdAt      DateTime @default(now())
+}

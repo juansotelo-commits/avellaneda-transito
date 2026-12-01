@@ -220,3 +220,16 @@ describe('reportes repetidos de distintos vecinos', () => {
     expect(db.incidentReport.rows[0].confirmations).toBe(2);
   });
 });
+
+describe('cortes que se repiten (Admin)', () => {
+  it('el administrador carga un corte semanal y se valida el horario', async () => {
+    await loginAs('jefe@municipio.test', 'clave-principal-de-prueba');
+    const base = { description: 'Feria', lat: -34.6628, lng: -58.3644, addressLabel: 'Alsina y Mitre' };
+    const ok = await postCut(json('/api/admin/cuts', { ...base, recurrence: { days: [6], startTime: '08:00', endTime: '14:00' } }));
+    expect(ok.status).toBe(201);
+    expect(db.recurringCut.rows[0]).toMatchObject({ days: '6', startTime: '08:00', endTime: '14:00' });
+    expect(db.incidentReport.rows).toHaveLength(0);
+    expect((await postCut(json('/api/admin/cuts', { ...base, recurrence: { days: [], startTime: '08:00', endTime: '14:00' } }))).status).toBe(400);
+    expect((await postCut(json('/api/admin/cuts', { ...base, recurrence: { days: [6], startTime: '8', endTime: '14:00' } }))).status).toBe(400);
+  });
+});

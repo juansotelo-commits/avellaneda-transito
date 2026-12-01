@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
 import LogoMark from '@/components/LogoMark';
+import type { BarrioStatus } from '@/lib/barrios';
 
-// Encabezado: la placa de la marca (como un cartel de calle) y, debajo, cómo está el tránsito ahora.
+// Encabezado: la marca y, debajo, cómo está el tránsito ahora (en general y por barrio).
 
 const STATUS_COLOR: Record<string, string> = {
   NORMAL: '#16a34a', MODERADO: '#eab308', COMPLICADO: '#f97316', CRITICO: '#dc2626',
@@ -14,10 +15,20 @@ const STATUS_COLOR: Record<string, string> = {
 interface Props {
   status: { status: string; label: string; summary: string } | null;
   liveUpdatedAt: string | null;
+  barrios?: BarrioStatus[];
+  /** Barrio donde está el vecino (si compartió su ubicación): va primero en la lista. */
+  userBarrio?: string | null;
+  onFocusBarrio?: (b: BarrioStatus) => void;
 }
 
-export default function AppHeader({ status, liveUpdatedAt }: Props) {
+const LEVEL_ORDER: Record<string, number> = { CRITICO: 0, COMPLICADO: 1, MODERADO: 2, NORMAL: 3 };
+
+export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBarrio = null, onFocusBarrio }: Props) {
   const [menu, setMenu] = useState(false);
+  const [showBarrios, setShowBarrios] = useState(false);
+  // El barrio del vecino primero; después, de peor a mejor.
+  const sortedBarrios = [...barrios].sort((a, b) =>
+    Number(b.name === userBarrio) - Number(a.name === userBarrio) || LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.name.localeCompare(b.name, 'es'));
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,7 +82,35 @@ export default function AppHeader({ status, liveUpdatedAt }: Props) {
         </p>
         {status && <p className="text-[13px] text-asfalto-suave leading-snug mt-0.5">{status.summary}</p>}
         {time && <p className="text-[11px] text-slate-500 mt-1">{`Tránsito en vivo de TomTom, actualizado ${time}`}</p>}
+        {barrios.length > 0 && (
+          <button onClick={() => setShowBarrios((v) => !v)} aria-expanded={showBarrios}
+            className="mt-1.5 flex items-center gap-1 text-[13px] font-bold text-asfalto underline underline-offset-4">
+            {showBarrios ? 'Ocultar barrios' : 'Ver por barrio'}
+            <span aria-hidden="true" className={`transition-transform ${showBarrios ? 'rotate-180' : ''}`}>{'\u25BE'}</span>
+          </button>
+        )}
       </div>
+      {showBarrios && (
+        <ul className="border-t border-vereda max-h-[40vh] overflow-y-auto">
+          {sortedBarrios.map((b) => (
+            <li key={b.name}>
+              <button onClick={() => { onFocusBarrio?.(b); setShowBarrios(false); }}
+                className="w-full text-left px-3.5 py-2 flex items-start gap-2 hover:bg-vereda/50 border-b border-vereda last:border-0">
+                <span aria-hidden="true" className="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: STATUS_COLOR[b.level] }} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="font-bold text-[15px] text-asfalto">
+                      {b.name}{b.name === userBarrio && <span className="ml-1.5 text-[11px] font-bold text-asfalto-suave">{'Estás acá'}</span>}
+                    </span>
+                    <span className="text-[12px] font-bold text-asfalto-suave shrink-0">{b.label}</span>
+                  </span>
+                  <span className="block text-[12px] text-asfalto-suave">{b.summary}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

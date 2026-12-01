@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRole, verifyAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
+import { describeRecurrence, isValidTime, occurrences, parseDays } from '@/lib/recurring';
 
 // Ubicación fija que proponía el formulario viejo de cortes.
 const OLD_DEFAULT_CUT_POSITION = { lat: -34.6625, lng: -58.3678 };
@@ -11,7 +12,7 @@ export async function POST(req: NextRequest) {
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
   if (!isAdminRole(session)) return NextResponse.json({ error: 'Necesitás permisos de administrador' }, { status: 403 });
 
-  const { corridorCode, lat, lng, description, addressLabel, startsAt, endsAt } = await req.json();
+  const { corridorCode, lat, lng, description, addressLabel, startsAt, endsAt, recurrence } = await req.json();
   const text = typeof description === 'string' ? description.trim().slice(0, 400) : '';
   const latN = Number(lat), lngN = Number(lng);
   if (!text) return NextResponse.json({ error: 'Falta el motivo del corte' }, { status: 400 });
@@ -43,6 +44,23 @@ export async function POST(req: NextRequest) {
   const corridor = AVELLANEDA_CORRIDORS.find((c) => c.code === corridorCode) ?? null;
   const muni = await prisma.municipality.findUnique({ where: { slug: 'avellaneda' } });
   if (!muni) return NextResponse.json({ error: 'Sin municipio' }, { status: 500 });
+
+  // Corte que se repite todas las semanas: se guarda aparte y se calcula cuándo está vigente.
+  if (recurrence) {
+    const days = Array.isArray(recurrence.days) ? parseDays(recurrence.days.join(',')) : [];
+    if (!days.length) return NextResponse.json({ error: 'Elegí al menos un día de la semana' }, { status: 400 });
+    if (!isValidTime(recurrence.startTime) || !isValidTime(recurrence.endTime) || recurrence.startTime === recurrence.endTime) {
+      return NextResponse.json({ error: 'Revisá el horario: desde y hasta, en formato HH:MM' }, { status: 400 });
+    }
+    const recurring = await prisma.recurringCut.create({
+      data: {
+        municipalityId: muni.id, description: text, corridorCode: corridor?.code ?? null, lat: latN, lng: lngN,
+        addressLabel: typeof addressLabel === 'string' ? addressLabel.trim().slice(0, 150) || null : null,
+        days: days.join(','), startTime: recurrence.startTime, endTime: recurrence.endTime, createdBy: session.email,
+      },
+    });
+    return NextResponse.json({ recurring }, { status: 201 });
+  }
 
   const incident = await prisma.incidentReport.create({
     data: {
@@ -77,8 +95,38 @@ export async function GET() {
     orderBy: { startsAt: 'asc' },
     select: { id: true, type: true, description: true, addressLabel: true, startsAt: true, endsAt: true },
   });
+  // Cortes que se repiten, con su descripción y la próxima vez que rigen.
+  const recurringRows = await prisma.recurringCut.findMany({ orderBy: { createdAt: 'desc' } });
+  const recurring = recurringRows.map((r) => {
+    const next = occurrences(r)[0];
+    return {
+      id: r.id, description: r.description, addressLabel: r.addressLabel, active: r.active,
+      schedule: describeRecurrence(r), next: next ? { start: next.start.toISOString(), end: next.end.toISOString() } : null,
+    };
+  });
   return NextResponse.json({
     stats: { totalReports, activeReports, verifiedReports, resolvedReports, totalSignals, brokenSignals },
-    upcoming,
+    upcoming, recurring,
   });
+}
+
+// Pausar, reactivar o borrar un corte que se repite (solo administradores).
+export async function PATCH(req: NextRequest) {
+  const session = await verifyAdminSession();
+  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  if (!isAdminRole(session)) return NextResponse.json({ error: 'Necesitás permisos de administrador' }, { status: 403 });
+  const { recurringId, active } = await req.json().catch(() => ({}));
+  if (typeof recurringId !== 'string' || typeof active !== 'boolean') return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
+  const { count } = await prisma.recurringCut.updateMany({ where: { id: recurringId }, data: { active } });
+  return count ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'No existe' }, { status: 404 });
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await verifyAdminSession();
+  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  if (!isAdminRole(session)) return NextResponse.json({ error: 'Necesitás permisos de administrador' }, { status: 403 });
+  const id = req.nextUrl.searchParams.get('recurringId');
+  if (!id) return NextResponse.json({ error: 'Falta el id' }, { status: 400 });
+  const { count } = await prisma.recurringCut.deleteMany({ where: { id } });
+  return count ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'No existe' }, { status: 404 });
 }

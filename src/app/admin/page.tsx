@@ -43,6 +43,12 @@ export default function AdminPage() {
   // Fechas opcionales del corte (hora de Argentina, como la muestra el navegador).
   const [cutStart, setCutStart] = useState('');
   const [cutEnd, setCutEnd] = useState('');
+  // Corte que se repite todas las semanas: días (0 = domingo ... 6 = sábado) y horario.
+  const [cutRepeats, setCutRepeats] = useState(false);
+  const [cutDays, setCutDays] = useState<number[]>([]);
+  const [cutFrom, setCutFrom] = useState('08:00');
+  const [cutTo, setCutTo] = useState('14:00');
+  const [recurring, setRecurring] = useState<{ id: string; description: string; addressLabel: string | null; active: boolean; schedule: string; next: { start: string; end: string } | null }[]>([]);
   const [upcoming, setUpcoming] = useState<{ id: string; type: string; description: string | null; addressLabel: string | null; startsAt: string; endsAt: string | null }[]>([]);
   const [sigName, setSigName] = useState('');
   // La ubicación arranca vacía: se completa buscando la esquina (antes había un valor fijo
@@ -77,7 +83,7 @@ export default function AdminPage() {
     const meRes = await fetch('/api/admin/me', { cache: 'no-store' });
     if (meRes.ok) setMe(await meRes.json());
     if (ovRes.ok) { const ov = await ovRes.json(); setIncidents(ov.incidents); setSignals(ov.signals); }
-    if (stRes.ok) { const st = await stRes.json(); setStats(st.stats); setUpcoming(st.upcoming ?? []); }
+    if (stRes.ok) { const st = await stRes.json(); setStats(st.stats); setUpcoming(st.upcoming ?? []); setRecurring(st.recurring ?? []); }
     // Con un parámetro distinto cada vez, para no recibir la copia guardada en la CDN.
     const pkRes = await fetch(`/api/parking?fresh=${Date.now()}`);
     if (pkRes.ok) { const pk = await pkRes.json(); setParking(pk.parking ?? []); }
@@ -137,7 +143,9 @@ export default function AdminPage() {
     const res = await fetch('/api/admin/cuts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         corridorCode: cutCorridor || null, description: cutDesc.trim(), addressLabel: cutChosen ?? (cutAddress.trim() || null), lat, lng,
-        startsAt: cutStart ? new Date(cutStart).toISOString() : null, endsAt: cutEnd ? new Date(cutEnd).toISOString() : null,
+        ...(cutRepeats
+          ? { recurrence: { days: cutDays, startTime: cutFrom, endTime: cutTo } }
+          : { startsAt: cutStart ? new Date(cutStart).toISOString() : null, endsAt: cutEnd ? new Date(cutEnd).toISOString() : null }),
       }) });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -145,7 +153,7 @@ export default function AdminPage() {
       return;
     }
     setCutDesc(''); setCutAddress(''); setCutLat(''); setCutLng(''); setCutMatches([]); setCutChosen(null);
-    setCutSearchedFor(''); setCutGeoStatus('idle'); setCutCorridor(''); setCutStart(''); setCutEnd(''); setCutSaved(true);
+    setCutSearchedFor(''); setCutGeoStatus('idle'); setCutCorridor(''); setCutStart(''); setCutEnd(''); setCutRepeats(false); setCutDays([]); setCutSaved(true);
     loadData();
   };
   const updateSignalStatus = async (id: string, status: string) => {
@@ -323,6 +331,31 @@ export default function AdminPage() {
             <input value={cutLat} onChange={(e) => { setCutLat(e.target.value); setCutChosen(null); }} placeholder="Latitud" inputMode="decimal" className="border rounded-xl p-2 text-sm" />
             <input value={cutLng} onChange={(e) => { setCutLng(e.target.value); setCutChosen(null); }} placeholder="Longitud" inputMode="decimal" className="border rounded-xl p-2 text-sm" />
           </div>
+          <label className="flex items-center gap-2 text-[13px] font-semibold text-asfalto">
+            <input type="checkbox" checked={cutRepeats} onChange={(e) => setCutRepeats(e.target.checked)} />
+            {'Se repite todas las semanas (feria, acto, corte de los domingos)'}
+          </label>
+          {cutRepeats ? (
+            <div className="space-y-2 rounded-xl border border-vereda p-2.5">
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Días">
+                {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+                  <button key={d} type="button" aria-pressed={cutDays.includes(d)}
+                    onClick={() => setCutDays((v) => (v.includes(d) ? v.filter((x) => x !== d) : [...v, d]))}
+                    className={`w-11 py-1.5 rounded-lg text-[13px] font-bold border ${cutDays.includes(d) ? 'bg-asfalto text-white border-asfalto' : 'bg-white text-asfalto border-vereda'}`}>
+                    {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d]}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block text-[11px] font-bold text-slate-500">{'Desde la hora'}
+                  <input type="time" value={cutFrom} onChange={(e) => setCutFrom(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-asfalto" />
+                </label>
+                <label className="block text-[11px] font-bold text-slate-500">{'Hasta la hora'}
+                  <input type="time" value={cutTo} onChange={(e) => setCutTo(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-asfalto" />
+                </label>
+              </div>
+            </div>
+          ) : (
           <div className="grid grid-cols-2 gap-2">
             <label className="block text-[11px] font-bold text-slate-500">
               {'Desde (vac\u00edo = ahora)'}
@@ -333,6 +366,7 @@ export default function AdminPage() {
               <input type="datetime-local" value={cutEnd} onChange={(e) => setCutEnd(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-asfalto" />
             </label>
           </div>
+          )}
           {cutError && <p className="text-xs font-bold text-red-600">{cutError}</p>}
           {cutSaved && <p className="text-xs font-bold text-emerald-700">{'✓ Corte guardado.'}</p>}
           <button className="w-full py-2.5 rounded-xl bg-vial text-asfalto font-bold text-sm">Publicar corte verificado</button>
@@ -393,6 +427,27 @@ export default function AdminPage() {
       )}
       {me?.role === 'ADMIN' && (
       <section className="bg-white p-4 rounded-2xl border border-vereda space-y-3">
+        {recurring.length > 0 && (
+          <div className="space-y-2 pb-3 border-b">
+            <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{`Cortes que se repiten (${recurring.length})`}</h2>
+            {recurring.map((r) => (
+              <div key={r.id} className={`p-3 border rounded-xl flex flex-wrap items-center justify-between gap-2 ${r.active ? 'bg-white' : 'bg-vereda/40 opacity-70'}`}>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-asfalto">{r.addressLabel || 'Corte'}{r.active ? '' : ' (pausado)'}</p>
+                  <p className="text-xs text-slate-600">{r.description}</p>
+                  <p className="text-xs font-bold text-asfalto">{r.schedule}</p>
+                  {r.active && r.next && <p className="text-xs text-slate-500">{`Próxima vez: ${fmtDate(r.next.start)}`}</p>}
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={async () => { await fetch('/api/admin/cuts', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ recurringId: r.id, active: !r.active }) }); void loadData(); }}
+                    className="px-3 py-1.5 rounded-lg bg-vereda text-asfalto text-xs font-bold">{r.active ? 'Pausar' : 'Reanudar'}</button>
+                  <button onClick={async () => { if (!window.confirm('¿Borrar este corte que se repite?')) return; await fetch(`/api/admin/cuts?recurringId=${encodeURIComponent(r.id)}`, { method: 'DELETE' }); void loadData(); }}
+                    className="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Borrar</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {upcoming.length > 0 && (
           <div className="space-y-2 pb-3 border-b">
             <h2 className="font-sign font-bold text-[22px] leading-tight text-asfalto">{`Cortes programados (${upcoming.length})`}</h2>

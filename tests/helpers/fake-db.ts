@@ -84,6 +84,7 @@ export function createFakeDb() {
     statusHistory: model(),
     adminUser: model(() => ({ active: true, role: 'AREA', area: null, lastLoginAt: null })),
     parkingRestriction: model(),
+    recurringCut: model(() => ({ active: true })),
     $transaction: async (ops: Promise<unknown>[]) => Promise.all(ops),
   };
   return db;
