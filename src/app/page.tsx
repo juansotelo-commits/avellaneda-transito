@@ -101,14 +101,15 @@ export default function HomePage() {
     try { sessionStorage.setItem('avellaneda_location_dismissed', '1'); } catch { /* sin storage */ }
   };
 
-  const loadOverview = useCallback(async () => {
-    const res = await fetch('/api/overview', { cache: 'no-store' });
+  // fresh: después de reportar o votar, se piden datos al momento (sin la copia de 15 s de la CDN).
+  const loadOverview = useCallback(async (fresh = false) => {
+    const res = await fetch(fresh ? `/api/overview?fresh=${Date.now()}` : '/api/overview', { cache: 'no-store' });
     if (res.ok) setData(await res.json());
   }, []);
 
   useEffect(() => {
     queueMicrotask(() => { void loadOverview(); });
-    const timer = setInterval(loadOverview, 30000);
+    const timer = setInterval(() => { void loadOverview(); }, 30000);
     return () => clearInterval(timer);
   }, [loadOverview]);
 
@@ -180,7 +181,7 @@ export default function HomePage() {
     const res = await fetch(`/api/reports/${id}/vote`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voteType, voterKey }),
     });
-    if (res.ok) { setSelectedIncident(null); loadOverview(); }
+    if (res.ok) { setSelectedIncident(null); void loadOverview(true); }
     else { const err = await res.json(); alert(err.error || 'No se pudo registrar tu validaci\u00f3n'); }
   };
 
@@ -363,7 +364,7 @@ export default function HomePage() {
       {/* Se muestra solo cuando no hay otro cartel abierto. */}
       <InstallPrompt blocked={showLocationPrompt || showReportModal || showCabaModal || pickLocationMode || !!selectedSignal || !!selectedIncident} />
       <ReportModal key={presetSignalForReport?.id ?? 'free'} open={showReportModal} coords={pickedCoords} presetSignal={presetSignalForReport}
-        onRequestMapPick={() => { setShowReportModal(false); setPickLocationMode(true); }} onClose={() => setShowReportModal(false)} onSubmitted={loadOverview} />
+        onRequestMapPick={() => { setShowReportModal(false); setPickLocationMode(true); }} onClose={() => setShowReportModal(false)} onSubmitted={() => { void loadOverview(true); }} />
       <CabaRouteModal open={showCabaModal} onClose={() => setShowCabaModal(false)} />
     </main>
   );

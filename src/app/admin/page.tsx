@@ -70,7 +70,7 @@ export default function AdminPage() {
   const [pkSaved, setPkSaved] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
-    const [ovRes, stRes] = await Promise.all([fetch('/api/overview'), fetch('/api/admin/cuts')]);
+    const [ovRes, stRes] = await Promise.all([fetch(`/api/overview?fresh=${Date.now()}`), fetch('/api/admin/cuts')]);
     if (stRes.status === 401) { setAuthed(false); setMe(null); return; }
     setAuthed(true);
     const meRes = await fetch('/api/admin/me', { cache: 'no-store' });

@@ -81,6 +81,11 @@ export async function GET() {
       incidents,
       cabaAccesses,
       updatedAt: new Date().toISOString(),
+    }, {
+      // La CDN de Vercel guarda la respuesta 15 s y se la da a todos los que la pidan en ese lapso:
+      // con cientos de vecinos mirando el mapa, la base recibe ~4 consultas por minuto en vez de cientos.
+      // ?fresh=... (Admin, o después de reportar) pide datos sin esperar.
+      headers: { 'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=30' },
     });
   } catch (error) {
     console.error('Error en /api/overview:', error);
@@ -89,7 +94,7 @@ export async function GET() {
         status: 'ERROR', summary: 'Sin datos disponibles', diagnostico: diagnose(error),
         corridors: [], signals: [], incidents: [], cabaAccesses: [],
       },
-      { status: 500 }
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 }
