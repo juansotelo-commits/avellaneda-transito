@@ -409,7 +409,10 @@ export default function AdminPage() {
         </div>
       </section>
       <section className="bg-white p-4 rounded-2xl border space-y-3">
-        <h2 className="font-black text-slate-900">{'Sem\u00e1foros'} ({signals.length})</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-black text-slate-900">{'Sem\u00e1foros'} ({signals.length})</h2>
+          <Link href="/admin/qr" className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-black">{'\u{1F5A8} Carteles con QR'}</Link>
+        </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <input type="search" value={sigFilter} onChange={(e) => setSigFilter(e.target.value)}
             placeholder={'Buscar por calle (ej.: Mitre, Belgrano y Alsina)'} className="flex-1 border rounded-xl p-2.5 text-sm" />
