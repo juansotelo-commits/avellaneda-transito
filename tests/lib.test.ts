@@ -248,3 +248,19 @@ describe('estado por barrio: solo lo que pasa dentro del partido', async () => {
     expect(out.every((b) => b.level === 'NORMAL')).toBe(true);
   });
 });
+
+describe('estado por barrio: huecos entre localidades', async () => {
+  const { assignBarrio } = await import('@/lib/barrios');
+  const { isInAvellaneda } = await import('@/lib/avellaneda-area');
+  it('todo punto del partido tiene una localidad asignada', () => {
+    let checked = 0;
+    for (let lat = -34.72; lat <= -34.63; lat += 0.004) {
+      for (let lng = -58.41; lng <= -58.29; lng += 0.004) {
+        if (!isInAvellaneda(lng, lat)) continue;
+        checked++;
+        expect(assignBarrio(lng, lat)).not.toBeNull();
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+});

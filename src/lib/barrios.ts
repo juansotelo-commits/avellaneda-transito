@@ -29,6 +29,20 @@ export function barrioAt(lng: number, lat: number): Barrio | null {
   return BARRIOS.find((b) => inRing(lng, lat, b.ring)) ?? null;
 }
 
+/**
+ * Localidad a la que se le asigna un punto del partido. Los límites de OpenStreetMap dejan pequeños
+ * huecos entre localidades (por ejemplo, junto a la autopista): ahí se usa la localidad más cercana.
+ * Fuera del partido, null.
+ */
+export function assignBarrio(lng: number, lat: number): Barrio | null {
+  if (!isInAvellaneda(lng, lat)) return null;
+  const direct = barrioAt(lng, lat);
+  if (direct) return direct;
+  const k = Math.cos((lat * Math.PI) / 180);
+  const distToRing = (b: Barrio) => Math.min(...b.ring.map(([x, y]) => Math.hypot((x - lng) * k, y - lat)));
+  return [...BARRIOS].sort((a, b) => distToRing(a) - distToRing(b))[0];
+}
+
 export type BarrioLevel = 'NORMAL' | 'MODERADO' | 'COMPLICADO' | 'CRITICO';
 export interface BarrioStatus { name: string; level: BarrioLevel; label: string; summary: string; lat: number; lng: number }
 
@@ -43,9 +57,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 /** Estado de cada localidad según lo que pasa dentro de su límite. */
 export function barrioStatuses(data: { incidents: IncidentDTO[]; signals: SignalDTO[]; live: LiveIncidentDTO[] }): BarrioStatus[] {
   return BARRIOS.map((b) => {
-    // Dentro de la localidad y dentro del partido (los límites de OpenStreetMap a veces se pasan un poco,
-    // y el tránsito en vivo llega de una zona amplia que incluye CABA y Lanús).
-    const inside = (lng: number, lat: number) => inRing(lng, lat, b.ring) && isInAvellaneda(lng, lat);
+    // Lo que cae en esta localidad, dentro del partido (el tránsito en vivo llega de una zona amplia
+    // que incluye CABA y Lanús, y algunos límites de OpenStreetMap se pasan un poco del partido).
+    const inside = (lng: number, lat: number) => assignBarrio(lng, lat)?.name === b.name;
     const incidents = data.incidents.filter((i) => inside(i.lng, i.lat));
     const live = data.live.filter((l) => {
       const pts = l.geometry.type === 'Point' ? [l.geometry.coordinates] : l.geometry.coordinates;
