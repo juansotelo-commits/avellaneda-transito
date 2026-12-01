@@ -8,6 +8,10 @@ import { findIntersection, nearestCorridorCode, type GeorefMatch } from '@/lib/g
 import { lineLengthMeters, type ParkingDTO } from '@/lib/parking';
 import { BRAND } from '@/lib/brand';
 
+const fmtDate = (iso: string) => new Date(iso).toLocaleString('es-AR', {
+  timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+
 export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [email, setEmail] = useState('');
@@ -29,6 +33,10 @@ export default function AdminPage() {
   const [cutError, setCutError] = useState<string | null>(null);
   const [cutSearchedFor, setCutSearchedFor] = useState('');
   const [cutSaved, setCutSaved] = useState(false);
+  // Fechas opcionales del corte (hora de Argentina, como la muestra el navegador).
+  const [cutStart, setCutStart] = useState('');
+  const [cutEnd, setCutEnd] = useState('');
+  const [upcoming, setUpcoming] = useState<{ id: string; type: string; description: string | null; addressLabel: string | null; startsAt: string; endsAt: string | null }[]>([]);
   const [sigName, setSigName] = useState('');
   // La ubicación arranca vacía: se completa buscando la esquina (antes había un valor fijo
   // y todos los semáforos que no se corregían a mano quedaban apilados en el mismo punto).
@@ -60,7 +68,7 @@ export default function AdminPage() {
     if (stRes.status === 401) { setAuthed(false); return; }
     setAuthed(true);
     if (ovRes.ok) { const ov = await ovRes.json(); setIncidents(ov.incidents); setSignals(ov.signals); }
-    if (stRes.ok) { const st = await stRes.json(); setStats(st.stats); }
+    if (stRes.ok) { const st = await stRes.json(); setStats(st.stats); setUpcoming(st.upcoming ?? []); }
     // Con un parámetro distinto cada vez, para no recibir la copia guardada en la CDN.
     const pkRes = await fetch(`/api/parking?fresh=${Date.now()}`);
     if (pkRes.ok) { const pk = await pkRes.json(); setParking(pk.parking ?? []); }
@@ -118,14 +126,17 @@ export default function AdminPage() {
       return;
     }
     const res = await fetch('/api/admin/cuts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ corridorCode: cutCorridor || null, description: cutDesc.trim(), addressLabel: cutChosen ?? (cutAddress.trim() || null), lat, lng }) });
+      body: JSON.stringify({
+        corridorCode: cutCorridor || null, description: cutDesc.trim(), addressLabel: cutChosen ?? (cutAddress.trim() || null), lat, lng,
+        startsAt: cutStart ? new Date(cutStart).toISOString() : null, endsAt: cutEnd ? new Date(cutEnd).toISOString() : null,
+      }) });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       setCutError(err.error || 'No se pudo publicar el corte.');
       return;
     }
     setCutDesc(''); setCutAddress(''); setCutLat(''); setCutLng(''); setCutMatches([]); setCutChosen(null);
-    setCutSearchedFor(''); setCutGeoStatus('idle'); setCutCorridor(''); setCutSaved(true);
+    setCutSearchedFor(''); setCutGeoStatus('idle'); setCutCorridor(''); setCutStart(''); setCutEnd(''); setCutSaved(true);
     loadData();
   };
   const updateSignalStatus = async (id: string, status: string) => {
@@ -305,8 +316,18 @@ export default function AdminPage() {
             <input value={cutLat} onChange={(e) => { setCutLat(e.target.value); setCutChosen(null); }} placeholder="Latitud" inputMode="decimal" className="border rounded-xl p-2 text-sm" />
             <input value={cutLng} onChange={(e) => { setCutLng(e.target.value); setCutChosen(null); }} placeholder="Longitud" inputMode="decimal" className="border rounded-xl p-2 text-sm" />
           </div>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block text-[11px] font-bold text-slate-500">
+              {'Desde (vac\u00edo = ahora)'}
+              <input type="datetime-local" value={cutStart} onChange={(e) => setCutStart(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-slate-900" />
+            </label>
+            <label className="block text-[11px] font-bold text-slate-500">
+              {'Hasta (vac\u00edo = lo cierro a mano)'}
+              <input type="datetime-local" value={cutEnd} onChange={(e) => setCutEnd(e.target.value)} className="mt-1 w-full border rounded-xl p-2 text-sm font-normal text-slate-900" />
+            </label>
+          </div>
           {cutError && <p className="text-xs font-bold text-red-600">{cutError}</p>}
-          {cutSaved && <p className="text-xs font-bold text-emerald-700">{'✓ Corte publicado.'}</p>}
+          {cutSaved && <p className="text-xs font-bold text-emerald-700">{'✓ Corte guardado.'}</p>}
           <button className="w-full py-2.5 rounded-xl bg-red-600 text-white font-black text-sm">Publicar corte verificado</button>
         </form>
         <form onSubmit={createSignal} className="bg-white p-4 rounded-2xl border space-y-3">
@@ -363,6 +384,22 @@ export default function AdminPage() {
         </form>
       </div>
       <section className="bg-white p-4 rounded-2xl border space-y-3">
+        {upcoming.length > 0 && (
+          <div className="space-y-2 pb-3 border-b">
+            <h2 className="font-black text-slate-900">{`Cortes programados (${upcoming.length})`}</h2>
+            {upcoming.map((u) => (
+              <div key={u.id} className="p-3 border rounded-xl flex items-center justify-between gap-2 bg-slate-50">
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-slate-900">{u.addressLabel || INCIDENT_LABELS[u.type as keyof typeof INCIDENT_LABELS] || 'Corte'}</p>
+                  <p className="text-xs text-slate-600">{u.description}</p>
+                  <p className="text-xs font-bold text-slate-700">{`Desde ${fmtDate(u.startsAt)}${u.endsAt ? ` hasta ${fmtDate(u.endsAt)}` : ''}`}</p>
+                </div>
+                <button onClick={() => { if (window.confirm('\u00bfCancelar este corte programado?')) void deleteReport(u.id); }}
+                  className="shrink-0 px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">Cancelar</button>
+              </div>
+            ))}
+          </div>
+        )}
         <h2 className="font-black text-slate-900">Reportes activos ({incidents.length})</h2>
         <div className="space-y-2">
           {incidents.map((inc) => (
@@ -370,6 +407,7 @@ export default function AdminPage() {
               <div>
                 <p className="font-bold text-sm text-slate-900">{INCIDENT_LABELS[inc.type]} <span className="text-xs px-2 py-0.5 rounded bg-slate-100">{inc.status}</span></p>
                 <p className="text-xs text-slate-600">{inc.description || inc.addressLabel || `${inc.lat}, ${inc.lng}`} - Confianza {Math.round(inc.reliability * 100)}%</p>
+                {inc.endsAt && <p className="text-xs font-bold text-slate-700">{`Se cierra solo: ${fmtDate(inc.endsAt)}`}</p>}
               </div>
               <div className="flex gap-2 flex-wrap">
                 <button onClick={() => updateReport(inc.id, 'VERIFICADO')} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Verificar</button>

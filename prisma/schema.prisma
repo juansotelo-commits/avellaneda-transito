@@ -93,6 +93,9 @@ model IncidentReport {
   reportedAt      DateTime @default(now())
   lastActivityAt  DateTime @default(now())
   resolvedAt      DateTime?
+  // Cortes programados: se muestran desde startsAt y se cierran solos en endsAt.
+  startsAt        DateTime?
+  endsAt          DateTime?
 
   votes           ReportVote[]
   // Huella cifrada de la conexión que lo envió (para el límite de reportes por persona).

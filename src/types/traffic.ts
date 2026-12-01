@@ -20,6 +20,7 @@ export interface IncidentDTO {
   severity: number; description: string | null; photoUrl: string | null; lat: number; lng: number;
   addressLabel: string | null; status: string; sourceType: string; confirmations: number;
   resolutions: number; reliability: number; reportedAt: string; lastActivityAt: string;
+  startsAt?: string | null; endsAt?: string | null;
 }
 
 export type LiveIncidentKind =

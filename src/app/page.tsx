@@ -328,6 +328,11 @@ export default function HomePage() {
             <button onClick={() => setSelectedIncident(null)} className="font-bold text-slate-500">{'\u2715'}</button>
           </div>
           {selectedIncident.description && <p className="text-sm text-slate-700">{selectedIncident.description}</p>}
+          {selectedIncident.endsAt && (
+            <p className="text-xs font-bold text-slate-700">
+              {`Hasta ${new Date(selectedIncident.endsAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}`}
+            </p>
+          )}
           {selectedIncident.photoUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img src={selectedIncident.photoUrl} alt="Foto del incidente" className="w-full h-36 object-cover rounded-xl border" />

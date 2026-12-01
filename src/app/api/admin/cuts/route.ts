@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const session = await verifyAdminSession();
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
 
-  const { corridorCode, lat, lng, description, addressLabel } = await req.json();
+  const { corridorCode, lat, lng, description, addressLabel, startsAt, endsAt } = await req.json();
   const text = typeof description === 'string' ? description.trim().slice(0, 400) : '';
   const latN = Number(lat), lngN = Number(lng);
   if (!text) return NextResponse.json({ error: 'Falta el motivo del corte' }, { status: 400 });
@@ -21,6 +21,22 @@ export async function POST(req: NextRequest) {
   // El formulario viejo proponía siempre este punto; si llega, es que no se buscó la dirección.
   if (Math.abs(latN - OLD_DEFAULT_CUT_POSITION.lat) < 1e-4 && Math.abs(lngN - OLD_DEFAULT_CUT_POSITION.lng) < 1e-4) {
     return NextResponse.json({ error: 'Esa es la ubicación por defecto: buscá la dirección real antes de publicar' }, { status: 400 });
+  }
+  // Fechas opcionales: desde (si es futuro, queda programado) y hasta (se cierra solo).
+  const parseDate = (v: unknown) => {
+    if (v == null || v === '') return null;
+    const d = new Date(String(v));
+    return Number.isNaN(d.getTime()) ? undefined : d;
+  };
+  const start = parseDate(startsAt), end = parseDate(endsAt);
+  if (start === undefined || end === undefined) return NextResponse.json({ error: 'Alguna de las fechas no es válida' }, { status: 400 });
+  const now = Date.now(), maxAhead = now + 90 * 24 * 3600 * 1000;
+  if (start && start.getTime() > maxAhead) return NextResponse.json({ error: 'El corte no puede empezar dentro de más de 90 días' }, { status: 400 });
+  if (end && end.getTime() <= Math.max(now, start?.getTime() ?? 0)) {
+    return NextResponse.json({ error: 'La fecha de fin tiene que ser posterior al inicio y a este momento' }, { status: 400 });
+  }
+  if (end && end.getTime() > (start?.getTime() ?? now) + 90 * 24 * 3600 * 1000) {
+    return NextResponse.json({ error: 'Un corte puede durar como máximo 90 días' }, { status: 400 });
   }
   // Solo se aceptan avenidas que existen en el mapa; si no, es una calle común.
   const corridor = AVELLANEDA_CORRIDORS.find((c) => c.code === corridorCode) ?? null;
@@ -34,6 +50,7 @@ export async function POST(req: NextRequest) {
       description: text, addressLabel: typeof addressLabel === 'string' ? addressLabel.trim().slice(0, 150) || null : null,
       lat: latN, lng: lngN,
       status: 'VERIFICADO', sourceType: 'ADMIN', reliability: 1.0, confirmations: 1,
+      startsAt: start, endsAt: end,
     },
   });
   return NextResponse.json({ incident }, { status: 201 });
@@ -53,7 +70,14 @@ export async function GET() {
       prisma.trafficSignal.count({ where: { status: { in: ['APAGADO', 'TILDADO', 'IRREGULAR'] } } }),
     ]);
 
+  // Cortes programados que todavía no empezaron (no aparecen en el mapa hasta su inicio).
+  const upcoming = await prisma.incidentReport.findMany({
+    where: { status: { in: ['ACTIVO', 'VERIFICADO'] }, startsAt: { gt: new Date() } },
+    orderBy: { startsAt: 'asc' },
+    select: { id: true, type: true, description: true, addressLabel: true, startsAt: true, endsAt: true },
+  });
   return NextResponse.json({
     stats: { totalReports, activeReports, verifiedReports, resolvedReports, totalSignals, brokenSignals },
+    upcoming,
   });
 }

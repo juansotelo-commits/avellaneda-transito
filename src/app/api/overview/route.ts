@@ -28,11 +28,18 @@ function parseCoordinates(json: string): [number, number][] {
 
 export async function GET() {
   try {
+    // Cortes programados que ya terminaron: se cierran solos.
+    const now = new Date();
+    await prisma.incidentReport.updateMany({
+      where: { status: { in: ['ACTIVO', 'VERIFICADO'] }, endsAt: { lte: now } },
+      data: { status: 'RESUELTO', resolvedAt: now },
+    });
     const [corridorsRaw, signalsRaw, incidentsRaw] = await Promise.all([
       prisma.roadCorridor.findMany({ orderBy: { name: 'asc' } }),
       prisma.trafficSignal.findMany(),
       prisma.incidentReport.findMany({
-        where: { status: { in: ['ACTIVO', 'VERIFICADO'] } },
+        // Los programados que todavía no empezaron no se muestran.
+        where: { status: { in: ['ACTIVO', 'VERIFICADO'] }, OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
       }),
     ]);
 
@@ -46,6 +53,7 @@ export async function GET() {
         reliability: refreshIncidentReliability(inc).reliability,
         reportedAt: inc.reportedAt.toISOString(),
         lastActivityAt: inc.lastActivityAt.toISOString(),
+        startsAt: inc.startsAt?.toISOString() ?? null, endsAt: inc.endsAt?.toISOString() ?? null,
       }))
       .filter((i) => i.reliability >= 0.2);
 
