@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getIncidentSeverity } from '@/lib/reliability';
 import { LIMITS, clientFingerprint, minutesAgo } from '@/lib/rate-limit';
+import { newTrackingCode } from '@/lib/work-status';
 import type { IncidentType, SignalStatus } from '@/types/traffic';
 
 const ReportSchema = z.object({
@@ -64,8 +65,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Número de seguimiento para el vecino (se reintenta en el caso rarísimo de que se repita).
+    let trackingCode = newTrackingCode();
+    for (let i = 0; i < 3 && await prisma.incidentReport.findUnique({ where: { trackingCode }, select: { id: true } }); i++) {
+      trackingCode = newTrackingCode();
+    }
     const created = await prisma.incidentReport.create({
       data: {
+        trackingCode,
         municipalityId: muni.id, corridorCode, signalId: data.signalId ?? null,
         type: data.type, severity: getIncidentSeverity(data.type as IncidentType),
         description: data.description?.trim() || null, addressLabel: data.addressLabel?.trim() || null,
@@ -82,7 +89,8 @@ export async function POST(req: NextRequest) {
       await prisma.statusHistory.create({ data: { entityType: 'SIGNAL', entityId: data.signalId, previousStatus: prev?.status, newStatus: nextStatus, reason: `Reporte ciudadano: ${data.type}`, sourceType: 'CITIZEN' } });
     }
     await prisma.statusHistory.create({ data: { entityType: 'INCIDENT', entityId: created.id, newStatus: 'ACTIVO', reason: data.type, sourceType: 'CITIZEN' } });
-    return NextResponse.json({ incident: created }, { status: 201 });
+    // Solo lo necesario: no se devuelven datos internos como la huella de la conexión.
+    return NextResponse.json({ incident: { id: created.id, type: created.type, trackingCode: created.trackingCode } }, { status: 201 });
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: 'Ubicaci\u00f3n fuera de Avellaneda o datos inv\u00e1lidos', details: err.issues }, { status: 400 });
     return NextResponse.json({ error: 'Error interno al guardar reporte' }, { status: 500 });

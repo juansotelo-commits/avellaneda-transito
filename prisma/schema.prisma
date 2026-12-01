@@ -96,6 +96,12 @@ model IncidentReport {
   // Cortes programados: se muestran desde startsAt y se cierran solos en endsAt.
   startsAt        DateTime?
   endsAt          DateTime?
+  // Seguimiento: número corto que recibe el vecino para ver el estado de su reporte.
+  trackingCode    String?  @unique
+  // Bandeja de reclamos del Municipio: NUEVO, ASIGNADO, EN_REPARACION, RESUELTO, DESCARTADO.
+  workStatus      String   @default("NUEVO")
+  assignedArea    String?
+  notes           ReportNote[]
 
   votes           ReportVote[]
   // Huella cifrada de la conexión que lo envió (para el límite de reportes por persona).
@@ -147,4 +153,16 @@ model ParkingRestriction {
   hidden          Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+// Notas internas de la bandeja de reclamos (no se muestran a los vecinos).
+model ReportNote {
+  id        String   @id @default(cuid())
+  reportId  String
+  report    IncidentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  text      String
+  author    String
+  createdAt DateTime @default(now())
+
+  @@index([reportId])
 }

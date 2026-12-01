@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { INCIDENT_LABELS, type IncidentType } from '@/types/traffic';
+import { saveMyReport } from '@/lib/my-reports';
 
 interface ReportModalProps {
   open: boolean;
@@ -27,6 +28,8 @@ export default function ReportModal({
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Número de seguimiento del reporte recién enviado (se muestra la pantalla de confirmación).
+  const [sentCode, setSentCode] = useState<string | null>(null);
 
   if (!open) return null;
 
@@ -63,11 +66,30 @@ export default function ReportModal({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo enviar el reporte');
-      setDescription(''); setPhotoBase64(null); onSubmitted(); onClose();
+      setDescription(''); setPhotoBase64(null); onSubmitted();
+      const code: string | undefined = data.incident?.trackingCode;
+      if (code) { saveMyReport({ code, type, at: new Date().toISOString() }); setSentCode(code); } else onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al enviar');
     } finally { setLoading(false); }
   };
+
+  if (sentCode) {
+    const closeSent = () => { setSentCode(null); onClose(); };
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div role="dialog" aria-labelledby="sent-title" className="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3 text-center">
+          <p className="text-4xl">{'\u2705'}</p>
+          <h2 id="sent-title" className="font-black text-lg text-slate-900">{'\u00a1Gracias! Tu reporte ya est\u00e1 en el mapa'}</h2>
+          <p className="text-sm text-slate-600">{'Tu n\u00famero de seguimiento es:'}</p>
+          <p className="text-3xl font-black tracking-[0.2em] text-slate-900">{sentCode}</p>
+          <p className="text-xs text-slate-500">{'Lo guardamos en este tel\u00e9fono. Con \u00e9l pod\u00e9s ver si el problema ya est\u00e1 en reparaci\u00f3n o resuelto.'}</p>
+          <a href={`/seguimiento?c=${sentCode}`} className="block w-full py-3 rounded-xl bg-slate-900 text-white font-black text-sm">{'Ver estado'}</a>
+          <button onClick={closeSent} className="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-black text-sm">{'Volver al mapa'}</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
