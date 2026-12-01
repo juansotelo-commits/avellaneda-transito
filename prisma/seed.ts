@@ -5,6 +5,7 @@ import {
 import { OSM_SIGNALS } from '../src/lib/osm-signals';
 import { SIGNAL_MERGES, SIGNAL_MOVES } from '../src/lib/signal-cleanup';
 import { OSM_PARKING } from '../src/lib/osm-parking';
+import { parseDataUrl } from '../src/lib/photos';
 
 const prisma = new PrismaClient();
 
@@ -153,6 +154,20 @@ async function main() {
     skipDuplicates: true,
   });
   console.log(`Tramos de prohibido estacionar de OpenStreetMap agregados: ${parkingResult.count}`);
+  // Fotos viejas guardadas dentro del reporte (data URL): se pasan a la tabla de fotos.
+  const withInlinePhoto = await prisma.incidentReport.findMany({
+    where: { photoUrl: { startsWith: 'data:' } }, select: { id: true, photoUrl: true },
+  });
+  for (const r of withInlinePhoto) {
+    const photo = parseDataUrl(r.photoUrl ?? '');
+    if (photo) {
+      const saved = await prisma.reportPhoto.create({ data: { reportId: r.id, mimeType: photo.mimeType, data: photo.bytes } });
+      await prisma.incidentReport.update({ where: { id: r.id }, data: { photoUrl: `/api/photos/${saved.id}` } });
+    } else {
+      await prisma.incidentReport.update({ where: { id: r.id }, data: { photoUrl: null } });
+    }
+  }
+  if (withInlinePhoto.length) console.log(`Fotos pasadas a su propia tabla: ${withInlinePhoto.length}`);
   console.log('Seed de Avellaneda Tr\u00e1nsito completado.');
 }
 

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getIncidentSeverity } from '@/lib/reliability';
 import { LIMITS, clientFingerprint, minutesAgo } from '@/lib/rate-limit';
 import { newTrackingCode } from '@/lib/work-status';
+import { parseDataUrl } from '@/lib/photos';
 import type { IncidentType, SignalStatus } from '@/types/traffic';
 
 const ReportSchema = z.object({
@@ -52,8 +53,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Ya reportaste este problema hace un rato. Si sigue igual, confirmalo desde el mapa.' }, { status: 409 });
     }
 
-    const photoUrl = data.photoBase64 && /^data:image\/(png|jpeg|jpg|webp);base64,/.test(data.photoBase64) && data.photoBase64.length <= 550000
-      ? data.photoBase64 : null;
+    // Foto opcional: se valida acá y se guarda aparte después de crear el reporte.
+    const photo = data.photoBase64 ? parseDataUrl(data.photoBase64) : null;
 
     let corridorCode = data.corridorCode ?? null;
     if (!corridorCode) {
@@ -76,10 +77,15 @@ export async function POST(req: NextRequest) {
         municipalityId: muni.id, corridorCode, signalId: data.signalId ?? null,
         type: data.type, severity: getIncidentSeverity(data.type as IncidentType),
         description: data.description?.trim() || null, addressLabel: data.addressLabel?.trim() || null,
-        photoUrl, lat: data.lat, lng: data.lng, status: 'ACTIVO', sourceType: 'CITIZEN',
+        lat: data.lat, lng: data.lng, status: 'ACTIVO', sourceType: 'CITIZEN',
         confirmations: 1, resolutions: 0, reliability: 0.45, reporterIpHash: ipHash,
       },
     });
+
+    if (photo) {
+      const saved = await prisma.reportPhoto.create({ data: { reportId: created.id, mimeType: photo.mimeType, data: photo.bytes } });
+      await prisma.incidentReport.update({ where: { id: created.id }, data: { photoUrl: `/api/photos/${saved.id}` } });
+    }
 
     if (data.signalId && data.type.startsWith('SEMAFORO_')) {
       const map: Record<string, SignalStatus> = { SEMAFORO_APAGADO: 'APAGADO', SEMAFORO_TILDADO: 'TILDADO', SEMAFORO_IRREGULAR: 'IRREGULAR' };

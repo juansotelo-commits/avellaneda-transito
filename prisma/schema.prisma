@@ -102,6 +102,7 @@ model IncidentReport {
   workStatus      String   @default("NUEVO")
   assignedArea    String?
   notes           ReportNote[]
+  photos          ReportPhoto[]
 
   votes           ReportVote[]
   // Huella cifrada de la conexión que lo envió (para el límite de reportes por persona).
@@ -163,6 +164,19 @@ model ReportNote {
   report    IncidentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
   text      String
   author    String
+  createdAt DateTime @default(now())
+
+  @@index([reportId])
+}
+
+// Fotos de los reportes, guardadas aparte: así el mapa no descarga todas las fotos cada vez
+// que se actualiza. El reporte guarda solo el link (/api/photos/<id>).
+model ReportPhoto {
+  id        String   @id @default(cuid())
+  reportId  String
+  report    IncidentReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  mimeType  String
+  data      Bytes
   createdAt DateTime @default(now())
 
   @@index([reportId])
