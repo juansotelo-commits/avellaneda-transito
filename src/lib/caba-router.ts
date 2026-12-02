@@ -65,6 +65,20 @@ export const CABA_ROUTES: CabaRouteOption[] = [
     corridorCodes: ['LZ_CAMINO_NEGRO'], accessBridge: 'Puente La Noria',
     suitableOrigins: ['lomas-centro', 'villa-fiorito', 'banfield'],
     suitableDestinations: ['oeste', 'barracas'] },
+  // Desde Almirante Brown
+  { id: 'ruta-brown-yrigoyen', name: 'Av. H. Yrigoyen (Alte. Brown → Lomas → Lanús) → Nuevo Puente Pueyrredón',
+    corridorCodes: ['AB_YRIGOYEN', 'LZ_YRIGOYEN', 'LN_YRIGOYEN', 'AV_YRIGOYEN', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
+    suitableOrigins: ['adrogue', 'burzaco', 'longchamps'],
+    suitableDestinations: ['centro', 'constitucion', 'norte', 'barracas', 'puerto-madero', 'la-boca', 'oeste'] },
+  // Desde Berazategui
+  { id: 'ruta-berazategui-autopista', name: 'Av. 14 → Au. Buenos Aires–La Plata → Bajada Puerto / 25 de Mayo',
+    corridorCodes: ['BZ_AV_14', 'AU_BSAS_LA_PLATA'], accessBridge: 'Autopista Bs. As.–La Plata',
+    suitableOrigins: ['berazategui-centro', 'ranelagh', 'hudson'],
+    suitableDestinations: ['centro', 'puerto-madero', 'norte', 'la-boca', 'oeste'] },
+  { id: 'ruta-berazategui-belgrano', name: 'Camino Gral. Belgrano (Berazategui → Quilmes) → Av. Mitre → Nuevo Puente Pueyrredón',
+    corridorCodes: ['BZ_CAMINO_BELGRANO', 'QL_CAMINO_BELGRANO', 'AV_MITRE', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
+    suitableOrigins: ['berazategui-centro', 'ranelagh'],
+    suitableDestinations: ['constitucion', 'barracas', 'centro'] },
 ];
 
 export interface CabaAnalysisResult {

@@ -1,6 +1,6 @@
 import type { CorridorSeed } from '@/lib/avellaneda-network';
 
-// Más avenidas de Avellaneda, Lanús, Quilmes y Lomas de Zamora, y dos puentes al Riachuelo, con su recorrido de OpenStreetMap
+// Más avenidas de Avellaneda y de los demás partidos de Zona Sur, y dos puentes al Riachuelo, con su recorrido de OpenStreetMap
 // (© colaboradores de OpenStreetMap, licencia ODbL): las manos de cada avenida se unieron en una
 // línea central y se recortó a lo que queda dentro del partido. Generado el 1/12/2026.
 export const EXTRA_CORRIDORS: CorridorSeed[] = [
@@ -111,4 +111,38 @@ export const EXTRA_CORRIDORS: CorridorSeed[] = [
   { code: 'LZ_JUAN_XXIII', name: 'Av. Juan XXIII', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
     centerLat: -34.76729, centerLng: -58.43675,
     coordinates: [[-58.45819, -34.7787], [-58.43742, -34.76795], [-58.43675, -34.76729], [-58.43462, -34.76614]] },
+  // Almirante Brown y Berazategui (sumados el 2/12/2026).
+  { code: 'AB_YRIGOYEN', name: 'Av. Hipólito Yrigoyen (Alte. Brown)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.84109, centerLng: -58.40273,
+    coordinates: [[-58.40842, -34.79778], [-58.40779, -34.79977], [-58.40773, -34.8011], [-58.40037, -34.81097], [-58.39737, -34.81475], [-58.39493, -34.81828], [-58.3946, -34.81907], [-58.39519, -34.82075], [-58.39977, -34.83129], [-58.40216, -34.83885], [-58.40273, -34.84109], [-58.40279, -34.84191], [-58.40252, -34.84269], [-58.39239, -34.85658], [-58.39207, -34.85711], [-58.39165, -34.85896], [-58.38949, -34.86198], [-58.38937, -34.86252], [-58.38956, -34.87369], [-58.39078, -34.90694]] },
+  { code: 'AB_MONTEVERDE', name: 'Av. Monteverde', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.8359, centerLng: -58.39578,
+    coordinates: [[-58.43044, -34.8172], [-58.4285, -34.81961], [-58.41545, -34.83017], [-58.41133, -34.83335], [-58.41035, -34.83378], [-58.40902, -34.83408], [-58.39807, -34.83573], [-58.39578, -34.8359], [-58.38956, -34.83517], [-58.38664, -34.83448], [-58.38467, -34.83386], [-58.38409, -34.83339], [-58.34888, -34.81457], [-58.34795, -34.81394]] },
+  { code: 'AB_REPUBLICA_ARGENTINA', name: 'Av. República Argentina', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.84259, centerLng: -58.36093,
+    coordinates: [[-58.36251, -34.77335], [-58.36241, -34.78922], [-58.36389, -34.79541], [-58.36423, -34.79578], [-58.36405, -34.79627], [-58.36488, -34.80224], [-58.36618, -34.81576], [-58.36093, -34.84259], [-58.3604, -34.84603], [-58.36017, -34.84927], [-58.35846, -34.85597], [-58.35801, -34.85836], [-58.35801, -34.863], [-58.35767, -34.8656], [-58.35775, -34.8693]] },
+  { code: 'AB_SAN_MARTIN', name: 'Av. San Martín (Alte. Brown)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.77304, centerLng: -58.32349,
+    coordinates: [[-58.39767, -34.81423], [-58.32349, -34.77304]] },
+  { code: 'AB_ESPORA', name: 'Av. Espora', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.83353, centerLng: -58.38528,
+    coordinates: [[-58.38913, -34.78733], [-58.38878, -34.79508], [-58.38865, -34.80944], [-58.38926, -34.82004], [-58.38927, -34.82248], [-58.38834, -34.82757], [-58.38528, -34.83353], [-58.3854, -34.83373], [-58.38477, -34.83409], [-58.38489, -34.8343], [-58.38438, -34.83507], [-58.37834, -34.84399], [-58.37616, -34.84697]] },
+  { code: 'AB_EVA_PERON', name: 'Av. Eva Perón (Alte. Brown)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.81597, centerLng: -58.33622,
+    coordinates: [[-58.35304, -34.81689], [-58.35257, -34.81698], [-58.35227, -34.81686], [-58.35083, -34.81729], [-58.34213, -34.81896], [-58.33648, -34.81613], [-58.33622, -34.81597], [-58.33606, -34.81568], [-58.33493, -34.81186], [-58.33697, -34.80833], [-58.33634, -34.80881], [-58.33492, -34.81046]] },
+  { code: 'BZ_CAMINO_BELGRANO', name: 'Camino Gral. Belgrano (Berazategui)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.84396, centerLng: -58.15517,
+    coordinates: [[-58.19776, -34.81702], [-58.19208, -34.82055], [-58.18908, -34.82222], [-58.18688, -34.82379], [-58.158, -34.84173], [-58.15652, -34.84275], [-58.15625, -34.84338], [-58.15583, -34.84381], [-58.15517, -34.84396], [-58.15493, -34.84413], [-58.15447, -34.84411], [-58.15435, -34.84443], [-58.15257, -34.84515], [-58.14865, -34.84759], [-58.14558, -34.84923], [-58.11632, -34.86146]] },
+  { code: 'BZ_CENTENARIO', name: 'Camino Parque Centenario', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.84375, centerLng: -58.1569,
+    coordinates: [[-58.18845, -34.84081], [-58.18824, -34.84091], [-58.18592, -34.84085], [-58.17258, -34.83933], [-58.1703, -34.8396], [-58.16328, -34.84186], [-58.16038, -34.8426], [-58.15817, -34.84346], [-58.1569, -34.84375], [-58.15263, -34.84411], [-58.14838, -34.8443], [-58.14443, -34.8442], [-58.10532, -34.84548], [-58.10437, -34.84559], [-58.10276, -34.84606], [-58.0993, -34.84754]] },
+  { code: 'BZ_VERGARA', name: 'Av. Valentín Vergara', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.79568, centerLng: -58.21335,
+    coordinates: [[-58.23759, -34.75799], [-58.23535, -34.76097], [-58.23522, -34.76182], [-58.23536, -34.76375], [-58.23496, -34.76513], [-58.22582, -34.77945], [-58.21624, -34.79174], [-58.21335, -34.79568], [-58.21088, -34.79943], [-58.20804, -34.80185], [-58.20563, -34.80726], [-58.20045, -34.81321], [-58.19922, -34.81445], [-58.19845, -34.81567], [-58.19792, -34.81682]] },
+  { code: 'BZ_MITRE', name: 'Av. Mitre (Berazategui)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.75526, centerLng: -58.20967,
+    coordinates: [[-58.22257, -34.75001], [-58.2188, -34.75094], [-58.20967, -34.75526], [-58.20488, -34.75944]] },
+  { code: 'BZ_AV_14', name: 'Av. 14 (Berazategui)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.75292, centerLng: -58.19194,
+    coordinates: [[-58.25598, -34.78668], [-58.23687, -34.77632], [-58.19371, -34.75354], [-58.19194, -34.75292], [-58.19112, -34.75247], [-58.18971, -34.75137]] },
 ];

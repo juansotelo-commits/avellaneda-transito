@@ -64,6 +64,16 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
                   <option value="temperley">Temperley</option>
                   <option value="villa-fiorito">Villa Fiorito / Budge</option>
                 </optgroup>
+                <optgroup label="Almirante Brown">
+                  <option value="adrogue">{'Adrogu\u00e9 / Jos\u00e9 M\u00e1rmol'}</option>
+                  <option value="burzaco">Burzaco / Claypole</option>
+                  <option value="longchamps">Longchamps / Glew</option>
+                </optgroup>
+                <optgroup label="Berazategui">
+                  <option value="berazategui-centro">Berazategui Centro</option>
+                  <option value="ranelagh">Ranelagh / Sourigues</option>
+                  <option value="hudson">{'Hudson / Pl\u00e1tanos'}</option>
+                </optgroup>
               </select>
             </label>
             <label className="block text-[13px] font-semibold text-asfalto-suave">

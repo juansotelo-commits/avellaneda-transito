@@ -7,6 +7,7 @@ import { AVELLANEDA_CORRIDORS } from '@/lib/avellaneda-network';
 import { OSM_SIGNALS } from '@/lib/osm-signals';
 import { OSM_SIGNALS_ZS } from '@/lib/osm-signals-zs';
 import { OSM_SIGNALS_LZ } from '@/lib/osm-signals-lz';
+import { OSM_SIGNALS_AB } from '@/lib/osm-signals-ab';
 
 export const metadata: Metadata = {
   title: `${BRAND.shortName} para municipios`,
@@ -32,7 +33,7 @@ const forMunicipality = [
 ] as const;
 
 // Lo que ya está cargado y funcionando, contado desde los datos de la app.
-const allSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS, ...OSM_SIGNALS_LZ];
+const allSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS, ...OSM_SIGNALS_LZ, ...OSM_SIGNALS_AB];
 const coverage = PARTIDOS.map((p) => ({
   name: p.name,
   signals: allSignals.filter((s) => partidoAt(s.lng, s.lat)?.name === p.name).length,
@@ -74,7 +75,7 @@ export default function MunicipiosPage() {
             {`Más de ${roundDown(allSignals.length)} semáforos, ${AVELLANEDA_CORRIDORS.length} avenidas y puentes con su estado en vivo y ${BARRIOS.length} localidades con su propio resumen. Sumar otro partido lleva días, no meses: los datos de base salen de fuentes abiertas.`}
           </p>
         </div>
-        <ul className="grid sm:grid-cols-2 gap-4">
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {coverage.map((p) => (
             <li key={p.name} className="rounded-2xl border p-5 space-y-2">
               <h3 className="font-black text-lg">{p.name}</h3>

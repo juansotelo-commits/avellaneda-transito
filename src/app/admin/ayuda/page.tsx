@@ -81,7 +81,7 @@ export default function AdminHelpPage() {
           <p>
             Cuando una búsqueda encuentra la misma esquina en dos partidos, el resultado dice de cuál es, por ejemplo «Mitre y Alsina (Avellaneda)» o «Mitre y Alsina (Quilmes)». Antes de publicar, fijate que sea la correcta.
           </p>
-          <Tip>Los semáforos de Lanús, Quilmes y Lomas de Zamora arrancan sin estado. Se van completando con los reportes de los vecinos o marcándolos desde la sección Semáforos.</Tip>
+          <Tip>Fuera de Avellaneda, los semáforos arrancan sin estado. Se van completando con los reportes de los vecinos o marcándolos desde la sección Semáforos.</Tip>
         </Section>
 
         <Section id="cuenta" title="Tu cuenta">
