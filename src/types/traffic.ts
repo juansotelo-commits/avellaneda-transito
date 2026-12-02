@@ -40,6 +40,8 @@ export interface LiveIncidentDTO {
 export interface LiveTrafficResponse {
   enabled: boolean; provider: string | null; updatedAt: string | null;
   incidents: LiveIncidentDTO[]; error?: string;
+  /** Motivo técnico del error (por ejemplo "TomTom respondió 403"), para diagnosticar. */
+  errorDetail?: string;
 }
 
 export const LIVE_KIND_LABELS: Record<LiveIncidentKind, string> = {

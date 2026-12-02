@@ -96,6 +96,7 @@ export async function getLiveTraffic(): Promise<LiveTrafficResponse> {
     console.error('Error consultando TomTom:', err);
     // Si falla, mejor mostrar los últimos datos buenos que nada, mientras sean recientes.
     if (cache && now - cache.at < LIVE_STALE_MAX_MINUTES * 60_000) return cache.data;
-    return { enabled: true, provider: 'TomTom', updatedAt: null, incidents: [], error: 'No se pudieron obtener datos en vivo' };
+    const errorDetail = err instanceof Error ? err.message.slice(0, 80) : 'Error desconocido';
+    return { enabled: true, provider: 'TomTom', updatedAt: null, incidents: [], error: 'No se pudieron obtener datos en vivo', errorDetail };
   }
 }
