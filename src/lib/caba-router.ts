@@ -119,6 +119,9 @@ function statusLabel(item: EvaluatedRoute, liveEnabled: boolean): string {
   }
 }
 
+/** Minutos extra de demora a partir de los cuales conviene una ruta que no va derecho al destino. */
+export const DETOUR_MINUTES = 15;
+
 export function analyzeRoutesToCaba(params: {
   originZone: string; destinationZone: string; incidents: IncidentDTO[]; signals: SignalDTO[];
   /** Incidentes en vivo (TomTom). null = no hay datos en vivo disponibles. */
@@ -168,7 +171,15 @@ export function analyzeRoutesToCaba(params: {
   // Gana la de menor penalidad; ante empate, la que mejor encaja con el viaje.
   const primary = evaluated[0];
   const ranked = [...evaluated].sort((a, b) => a.penalty - b.penalty || fit(b.route) - fit(a.route));
-  const recommended = ranked[0];
+  // Una ruta que no va hacia el destino elegido solo gana si la que sí va está realmente mal:
+  // cortada o con bastante más demora. Unos minutos de diferencia no justifican un desvío largo.
+  const goesThere = (e: EvaluatedRoute) => e.route.suitableDestinations.includes(destinationZone);
+  let recommended = ranked[0];
+  const bestToDestination = ranked.find(goesThere);
+  if (!goesThere(recommended) && bestToDestination && !bestToDestination.hasCut
+    && bestToDestination.delayMinutes - recommended.delayMinutes < DETOUR_MINUTES) {
+    recommended = bestToDestination;
+  }
   const alternative = ranked.find((e) => e.route.id !== recommended.route.id) ?? null;
 
   const warnings: string[] = [];

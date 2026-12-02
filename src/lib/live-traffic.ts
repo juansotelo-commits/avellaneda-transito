@@ -16,6 +16,8 @@ const FIELDS =
 
 // Cada respuesta se reutiliza unos minutos para no gastar el cupo gratuito de TomTom.
 export const LIVE_CACHE_SECONDS = 180;
+// Si TomTom falla, se siguen mostrando los últimos datos buenos, pero no más viejos que esto.
+export const LIVE_STALE_MAX_MINUTES = 15;
 // Los cortes que empezaron hace más de esto suelen ser permanentes (peatonales, etc.): se ocultan.
 const MAX_CLOSURE_AGE_DAYS = 7;
 
@@ -92,8 +94,8 @@ export async function getLiveTraffic(): Promise<LiveTrafficResponse> {
     return data;
   } catch (err) {
     console.error('Error consultando TomTom:', err);
-    // Si falla, mejor mostrar los últimos datos buenos que nada.
-    if (cache) return cache.data;
+    // Si falla, mejor mostrar los últimos datos buenos que nada, mientras sean recientes.
+    if (cache && now - cache.at < LIVE_STALE_MAX_MINUTES * 60_000) return cache.data;
     return { enabled: true, provider: 'TomTom', updatedAt: null, incidents: [], error: 'No se pudieron obtener datos en vivo' };
   }
 }

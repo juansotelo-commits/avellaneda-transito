@@ -15,6 +15,8 @@ const STATUS_COLOR: Record<string, string> = {
 interface Props {
   status: { status: string; label: string; summary: string } | null;
   liveUpdatedAt: string | null;
+  /** El tránsito en vivo está configurado pero no se pudo actualizar. */
+  liveDown?: boolean;
   barrios?: BarrioStatus[];
   /** Barrio donde está el vecino (si compartió su ubicación): va primero en la lista. */
   userBarrio?: string | null;
@@ -24,7 +26,7 @@ interface Props {
 
 const LEVEL_ORDER: Record<string, number> = { CRITICO: 0, COMPLICADO: 1, MODERADO: 2, NORMAL: 3 };
 
-export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBarrio = null, onFocusBarrio, onOpenNews }: Props) {
+export default function AppHeader({ status, liveUpdatedAt, liveDown = false, barrios = [], userBarrio = null, onFocusBarrio, onOpenNews }: Props) {
   const [menu, setMenu] = useState(false);
   const [showBarrios, setShowBarrios] = useState(false);
   // Agrupados por partido (el del vecino primero) y, dentro de cada uno, de peor a mejor.
@@ -87,7 +89,9 @@ export default function AppHeader({ status, liveUpdatedAt, barrios = [], userBar
           <span className="font-sign font-bold text-xl text-asfalto leading-tight">{status ? status.label : 'Cargando…'}</span>
         </p>
         {status && <p className="text-[13px] text-asfalto-suave leading-snug mt-0.5">{status.summary}</p>}
-        {time && <p className="text-[11px] text-slate-500 mt-1">{`Tránsito en vivo de TomTom, actualizado ${time}`}</p>}
+        {liveDown
+          ? <p role="status" className="text-[11px] font-semibold text-amber-700 mt-1">{'Tránsito en vivo no disponible por ahora. Se reintenta solo.'}</p>
+          : time && <p className="text-[11px] text-slate-500 mt-1">{`Tránsito en vivo de TomTom, actualizado ${time}`}</p>}
         <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
           {barrios.length > 0 && (
             <button onClick={() => setShowBarrios((v) => !v)} aria-expanded={showBarrios}

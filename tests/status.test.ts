@@ -25,3 +25,14 @@ describe('estado general', () => {
     expect(r.summary).toContain('5 accidentes');
   });
 });
+
+describe('estado general sin tránsito en vivo', () => {
+  it('sin datos en vivo y sin reportes no dice "circulación normal"', () => {
+    const r = computeAvellanedaAhora([], [], null);
+    expect(r.status).toBe('SIN_DATOS');
+    expect(r.summary).toContain('No pudimos actualizar el tránsito en vivo');
+  });
+  it('con datos en vivo y sin problemas, circulación normal', () => {
+    expect(computeAvellanedaAhora([], [], []).status).toBe('NORMAL');
+  });
+});

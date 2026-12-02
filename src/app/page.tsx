@@ -186,6 +186,8 @@ export default function HomePage() {
   }, [data]);
 
   const liveIncidents = live?.enabled ? live.incidents : [];
+  // Configurado pero sin respuesta de TomTom (por ejemplo, una clave vencida o mal cargada).
+  const liveDown = !!live?.enabled && (!!live.error || !live.updatedAt);
   const [showLegend, setShowLegend] = useState(false);
 
   const openReportWithGPS = (signal?: SignalDTO) => {
@@ -274,7 +276,7 @@ export default function HomePage() {
         </div>
       )}
       <header className="absolute top-3 left-3 right-14 z-20 flex flex-col gap-2 max-w-md pointer-events-none">
-        <AppHeader status={data?.avellanedaAhora ?? null} liveUpdatedAt={live?.enabled ? live.updatedAt : null}
+        <AppHeader status={data?.avellanedaAhora ?? null} liveUpdatedAt={live?.enabled ? live.updatedAt : null} liveDown={liveDown}
           barrios={data?.barrios ?? []} userBarrio={userLocation ? barrioAt(userLocation.lng, userLocation.lat)?.name ?? null : null}
           onFocusBarrio={(b) => setFocusCoords({ lat: b.lat, lng: b.lng })} onOpenNews={() => setShowNews(true)} />
         {offline && (

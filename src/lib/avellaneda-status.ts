@@ -49,7 +49,9 @@ export function computeAvellanedaAhora(
   let status: OverallStatus;
   let label: string;
   let emoji: string;
-  if (problems === 0) { status = 'NORMAL'; label = 'Circulación normal'; emoji = '\u{1F7E2}'; }
+  // Sin datos en vivo y sin reportes, no se puede decir que la circulación es normal.
+  if (problems === 0 && !liveIncidents) { status = 'SIN_DATOS'; label = 'Sin datos en vivo por ahora'; emoji = '\u{26AA}'; }
+  else if (problems === 0) { status = 'NORMAL'; label = 'Circulación normal'; emoji = '\u{1F7E2}'; }
   // La zona cubre varios partidos: los umbrales miran sobre todo las avenidas, no las calles chicas.
   else if (avenueCuts >= 3 || serious >= 5 || criticalCorridors >= 3) { status = 'CRITICO'; label = 'Tránsito crítico'; emoji = '\u{1F534}'; }
   else if (avenueCuts >= 1 || serious >= 2 || avenueJams >= 5 || citizenCuts > 0 || criticalCorridors > 0 || totalCuts >= 12) { status = 'COMPLICADO'; label = 'Tránsito complicado'; emoji = '\u{1F7E0}'; }
@@ -63,9 +65,10 @@ export function computeAvellanedaAhora(
     liveOther > 0 ? plural(liveOther, 'otro incidente', 'otros incidentes') : null,
     citizenIncidents.length > 0 ? plural(citizenIncidents.length, 'reporte de vecinos', 'reportes de vecinos') : null,
   ].filter(Boolean);
+  const liveNote = liveIncidents ? '' : ' No pudimos actualizar el tránsito en vivo: se muestran solo los reportes de vecinos y del Municipio.';
   const summary = parts.length
-    ? `Ahora: ${parts.join(' · ')}.`
-    : 'Sin cortes ni demoras por ahora.';
+    ? `Ahora: ${parts.join(' · ')}.${liveNote}`
+    : liveIncidents ? 'Sin cortes ni demoras por ahora.' : liveNote.trim();
 
   return {
     status, label, emoji, summary,

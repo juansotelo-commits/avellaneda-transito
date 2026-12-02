@@ -341,3 +341,20 @@ describe('Ir a CABA: sin alternativa repetida', async () => {
     expect(out.alternativeRoute).toBeNull();
   });
 });
+
+describe('Ir a CABA: el destino pesa', async () => {
+  const { analyzeRoutesToCaba } = await import('@/lib/caba-router');
+  const { AVELLANEDA_CORRIDORS } = await import('@/lib/avellaneda-network');
+  const mid = (code: string) => { const c = AVELLANEDA_CORRIDORS.find((x) => x.code === code)!.coordinates; return c[Math.floor(c.length / 2)]; };
+  const jam = (code: string, delayMinutes: number) => ({ id: `j-${code}`, kind: 'EMBOTELLAMIENTO', severity: 3, description: '', from: null, to: null,
+    delayMinutes, lengthMeters: 400, startTime: null, geometry: { type: 'Point', coordinates: mid(code) } }) as never;
+  const cut = (code: string) => ({ id: `c-${code}`, kind: 'CORTE', severity: 3, description: '', from: null, to: null,
+    delayMinutes: null, lengthMeters: null, startTime: null, geometry: { type: 'Point', coordinates: mid(code) } }) as never;
+  const run = (live: never[]) => analyzeRoutesToCaba({ originZone: 'banfield', destinationZone: 'constitucion', incidents: [], signals: [], liveIncidents: live }).recommendedRoute;
+  it('unos minutos más de demora no justifican desviarse por Camino Negro', () => {
+    expect(run([jam('LZ_YRIGOYEN', 10), jam('LZ_CAMINO_NEGRO', 5)])).toContain('Yrigoyen (Lomas)');
+  });
+  it('con Yrigoyen cortada, sí conviene Camino Negro', () => {
+    expect(run([cut('LZ_YRIGOYEN')])).toContain('Camino Negro');
+  });
+});
