@@ -74,6 +74,11 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
                   <option value="ranelagh">Ranelagh / Sourigues</option>
                   <option value="hudson">{'Hudson / Pl\u00e1tanos'}</option>
                 </optgroup>
+                <optgroup label="Florencio Varela">
+                  <option value="varela-centro">Varela Centro</option>
+                  <option value="zeballos">Zeballos / Villa Vatteone</option>
+                  <option value="bosques">Bosques / Ingeniero Allan</option>
+                </optgroup>
               </select>
             </label>
             <label className="block text-[13px] font-semibold text-asfalto-suave">

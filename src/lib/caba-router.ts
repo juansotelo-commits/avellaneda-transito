@@ -79,6 +79,11 @@ export const CABA_ROUTES: CabaRouteOption[] = [
     corridorCodes: ['BZ_CAMINO_BELGRANO', 'QL_CAMINO_BELGRANO', 'AV_MITRE', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
     suitableOrigins: ['berazategui-centro', 'ranelagh'],
     suitableDestinations: ['constitucion', 'barracas', 'centro'] },
+  // Desde Florencio Varela
+  { id: 'ruta-varela-autopista', name: 'Av. San Martín (Varela) → Av. Calchaquí → Acceso Sudeste → Au. Buenos Aires–La Plata',
+    corridorCodes: ['FV_SAN_MARTIN', 'QL_CALCHAQUI', 'ACCESO_SUDESTE', 'AU_BSAS_LA_PLATA'], accessBridge: 'Autopista Bs. As.–La Plata',
+    suitableOrigins: ['varela-centro', 'bosques', 'zeballos'],
+    suitableDestinations: ['centro', 'puerto-madero', 'norte', 'la-boca', 'constitucion', 'barracas', 'oeste'] },
 ];
 
 export interface CabaAnalysisResult {

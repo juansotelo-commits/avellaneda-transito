@@ -8,6 +8,7 @@ import { OSM_SIGNALS } from '@/lib/osm-signals';
 import { OSM_SIGNALS_ZS } from '@/lib/osm-signals-zs';
 import { OSM_SIGNALS_LZ } from '@/lib/osm-signals-lz';
 import { OSM_SIGNALS_AB } from '@/lib/osm-signals-ab';
+import { OSM_SIGNALS_FV } from '@/lib/osm-signals-fv';
 
 export const metadata: Metadata = {
   title: `${BRAND.shortName} para municipios`,
@@ -33,7 +34,7 @@ const forMunicipality = [
 ] as const;
 
 // Lo que ya está cargado y funcionando, contado desde los datos de la app.
-const allSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS, ...OSM_SIGNALS_LZ, ...OSM_SIGNALS_AB];
+const allSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS, ...OSM_SIGNALS_LZ, ...OSM_SIGNALS_AB, ...OSM_SIGNALS_FV];
 const coverage = PARTIDOS.map((p) => ({
   name: p.name,
   signals: allSignals.filter((s) => partidoAt(s.lng, s.lat)?.name === p.name).length,

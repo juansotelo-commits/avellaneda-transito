@@ -6,6 +6,7 @@ import { OSM_SIGNALS } from '../src/lib/osm-signals';
 import { OSM_SIGNALS_ZS } from '../src/lib/osm-signals-zs';
 import { OSM_SIGNALS_LZ } from '../src/lib/osm-signals-lz';
 import { OSM_SIGNALS_AB } from '../src/lib/osm-signals-ab';
+import { OSM_SIGNALS_FV } from '../src/lib/osm-signals-fv';
 import { SIGNAL_MERGES, SIGNAL_MOVES } from '../src/lib/signal-cleanup';
 import { OSM_PARKING } from '../src/lib/osm-parking';
 import { parseDataUrl } from '../src/lib/photos';
@@ -137,7 +138,7 @@ async function main() {
   const meters = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
     Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180));
   // Todos los partidos cubiertos.
-  const allOsmSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS, ...OSM_SIGNALS_LZ, ...OSM_SIGNALS_AB];
+  const allOsmSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS, ...OSM_SIGNALS_LZ, ...OSM_SIGNALS_AB, ...OSM_SIGNALS_FV];
   const toCreate = allOsmSignals.filter((s) =>
     !loadedOsm.has(`osm:${s.osmId}`) && !existing.some((e) => meters(e, s) < 50));
   if (toCreate.length) {

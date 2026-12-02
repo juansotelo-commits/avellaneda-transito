@@ -222,7 +222,8 @@ describe('cortes que se repiten', async () => {
 describe('estado por barrio', async () => {
   const { barrioAt, barrioStatuses, BARRIOS } = await import('@/lib/barrios');
   it('reconoce las localidades de todos los partidos por su ubicación', () => {
-    expect(BARRIOS).toHaveLength(57);
+    expect(BARRIOS).toHaveLength(67);
+    expect(barrioAt(-58.2747, -34.8086)?.name).toBe('San Juan Bautista (Varela centro)');
     expect(barrioAt(-58.3925, -34.7445)?.name).toBe('Banfield');
     expect(barrioAt(-58.3887, -34.7751)?.name).toBe('Temperley');
     expect(barrioAt(-58.375, -34.712)?.name).toBe('Lanús Este');
@@ -241,7 +242,7 @@ describe('estado por barrio', async () => {
       reliability: 1, reportedAt: '', lastActivityAt: '' } as never;
     const out = barrioStatuses({ incidents: [cut], signals: [], live: [] });
     expect(out.find((b) => b.name === 'Wilde')).toMatchObject({ level: 'COMPLICADO', summary: '1 corte' });
-    expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(56);
+    expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(66);
   });
 });
 
@@ -273,8 +274,8 @@ describe('estado por barrio: huecos entre localidades', async () => {
 
 describe('zona cubierta', async () => {
   const { isInCoverage, partidoAt, COVERAGE_LABEL, inCoverageBox } = await import('@/lib/coverage');
-  it('cubre los seis partidos, y nada más', () => {
-    expect(COVERAGE_LABEL).toBe('Avellaneda, Lanús, Quilmes, Lomas de Zamora, Almirante Brown y Berazategui');
+  it('cubre los siete partidos, y nada más', () => {
+    expect(COVERAGE_LABEL).toBe('Avellaneda, Lanús, Quilmes, Lomas de Zamora, Almirante Brown, Berazategui y Florencio Varela');
     expect(partidoAt(-58.4013, -34.7609)?.name).toBe('Lomas de Zamora');
     expect(partidoAt(-58.3890, -34.8000)?.name).toBe('Almirante Brown'); // Adrogué
     expect(partidoAt(-58.3628, -34.6648)?.name).toBe('Avellaneda');
@@ -282,7 +283,8 @@ describe('zona cubierta', async () => {
     expect(partidoAt(-58.2540, -34.7240)?.name).toBe('Quilmes');
     expect(isInCoverage(-58.3816, -34.6037)).toBe(false); // Obelisco
     expect(partidoAt(-58.2030, -34.7700)?.name).toBe('Berazategui');
-    expect(isInCoverage(-58.2750, -34.8000)).toBe(false); // Florencio Varela
+    expect(partidoAt(-58.2747, -34.8086)?.name).toBe('Florencio Varela');
+    expect(isInCoverage(-58.5200, -34.8200)).toBe(false); // Esteban Echeverría
     expect(inCoverageBox(-58.2540, -34.7240)).toBe(true);
   });
 });
@@ -367,4 +369,12 @@ describe('Ir a CABA desde Almirante Brown y Berazategui', async () => {
   it('desde Adrogué, por Yrigoyen', () => expect(run('adrogue', 'centro')).toContain('Alte. Brown'));
   it('desde Hudson al centro, por la autopista', () => expect(run('hudson', 'centro')).toContain('La Plata'));
   it('desde Berazategui a Constitución, por Camino Belgrano', () => expect(run('berazategui-centro', 'constitucion')).toContain('Camino Gral. Belgrano'));
+});
+
+describe('Ir a CABA desde Florencio Varela', async () => {
+  const { analyzeRoutesToCaba } = await import('@/lib/caba-router');
+  it('desde Varela centro, por Calchaquí y la autopista', () => {
+    const out = analyzeRoutesToCaba({ originZone: 'varela-centro', destinationZone: 'centro', incidents: [], signals: [], liveIncidents: [] });
+    expect(out.recommendedRoute).toContain('Calchaquí');
+  });
 });
