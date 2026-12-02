@@ -333,3 +333,11 @@ describe('Ir a CABA desde Lomas de Zamora', async () => {
   it('desde Temperley al centro, por Yrigoyen', () => expect(run('temperley', 'centro')).toContain('Yrigoyen (Lomas)'));
   it('desde Villa Fiorito al oeste, por Camino Negro', () => expect(run('villa-fiorito', 'oeste')).toContain('Camino Negro'));
 });
+
+describe('Ir a CABA: sin alternativa repetida', async () => {
+  const { analyzeRoutesToCaba } = await import('@/lib/caba-router');
+  it('si desde la zona hay una sola ruta, no la ofrece también como alternativa', () => {
+    const out = analyzeRoutesToCaba({ originZone: 'temperley', destinationZone: 'centro', incidents: [], signals: [], liveIncidents: [] });
+    expect(out.alternativeRoute).toBeNull();
+  });
+});

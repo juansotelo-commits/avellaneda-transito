@@ -97,11 +97,13 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
                   <p className="text-[14px] text-asfalto-suave leading-snug">{result.reason}</p>
                 </div>
               </div>
+              {result.alternativeRoute && (
               <div className="rounded-2xl border border-vereda p-4 space-y-1">
                 <p className="text-[13px] text-asfalto-suave">{'Si no, por'}</p>
                 <p className="text-[16px] font-bold text-asfalto">{result.alternativeRoute}</p>
                 <p className="text-[13px] text-asfalto-suave">{result.alternativeStatusLabel}</p>
               </div>
+              )}
             </div>
           )}
         </div>

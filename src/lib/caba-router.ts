@@ -69,7 +69,8 @@ export const CABA_ROUTES: CabaRouteOption[] = [
 
 export interface CabaAnalysisResult {
   recommendedRoute: string; reason: string; trafficStatusLabel: string; trafficLevel: TrafficLevel;
-  alternativeRoute: string; alternativeStatusLabel: string; alertBanner: string | null;
+  /** null si desde esa zona hay una sola ruta cargada. */
+  alternativeRoute: string | null; alternativeStatusLabel: string | null; alertBanner: string | null;
   warnings: string[]; hasSufficientData: boolean;
 }
 
@@ -168,7 +169,7 @@ export function analyzeRoutesToCaba(params: {
   const primary = evaluated[0];
   const ranked = [...evaluated].sort((a, b) => a.penalty - b.penalty || fit(b.route) - fit(a.route));
   const recommended = ranked[0];
-  const alternative = ranked.find((e) => e.route.id !== recommended.route.id) ?? ranked[0];
+  const alternative = ranked.find((e) => e.route.id !== recommended.route.id) ?? null;
 
   const warnings: string[] = [];
   const primaryProblems = primary.citizen.length + primary.live.length;
@@ -185,6 +186,8 @@ export function analyzeRoutesToCaba(params: {
     reason = 'Es la más directa desde tu zona y ahora no tiene problemas.';
   } else if (recommended.level === 'SIN_DATOS') {
     reason = 'Es la más directa desde tu zona. No hay datos recientes para confirmar cómo está.';
+  } else if (!alternative) {
+    reason = 'Es la ruta más directa desde tu zona. Ahora tiene algunos problemas.';
   } else {
     reason = 'Tiene algunos problemas, pero menos que las otras opciones.';
   }
@@ -192,7 +195,7 @@ export function analyzeRoutesToCaba(params: {
   return {
     recommendedRoute: recommended.route.name, reason,
     trafficStatusLabel: statusLabel(recommended, liveEnabled), trafficLevel: recommended.level,
-    alternativeRoute: alternative.route.name, alternativeStatusLabel: statusLabel(alternative, liveEnabled),
+    alternativeRoute: alternative?.route.name ?? null, alternativeStatusLabel: alternative ? statusLabel(alternative, liveEnabled) : null,
     alertBanner: warnings[0] ?? null, warnings,
     hasSufficientData: recommended.level !== 'SIN_DATOS',
   };
