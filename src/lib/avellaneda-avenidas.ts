@@ -1,6 +1,6 @@
 import type { CorridorSeed } from '@/lib/avellaneda-network';
 
-// Más avenidas de Avellaneda, Lanús y Quilmes, y dos puentes al Riachuelo, con su recorrido de OpenStreetMap
+// Más avenidas de Avellaneda, Lanús, Quilmes y Lomas de Zamora, y dos puentes al Riachuelo, con su recorrido de OpenStreetMap
 // (© colaboradores de OpenStreetMap, licencia ODbL): las manos de cada avenida se unieron en una
 // línea central y se recortó a lo que queda dentro del partido. Generado el 1/12/2026.
 export const EXTRA_CORRIDORS: CorridorSeed[] = [
@@ -83,4 +83,32 @@ export const EXTRA_CORRIDORS: CorridorSeed[] = [
   { code: 'PUENTE_DEMONTY', name: 'Puente Ezequiel Demonty (Acceso CABA)', category: 'ACCESO_CABA', isCabaAccess: true,
     centerLat: -34.66039, centerLng: -58.41684,
     coordinates: [[-58.41663, -34.65868], [-58.41671, -34.65945], [-58.41684, -34.66039], [-58.4169, -34.6607], [-58.41703, -34.66126]] },
+  // Lomas de Zamora (sumado al ampliar la zona cubierta, 2/12/2026).
+  { code: 'LZ_YRIGOYEN', name: 'Av. Hipólito Yrigoyen (Lomas)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.77582, centerLng: -58.40541,
+    coordinates: [[-58.40537, -34.80437], [-58.40777, -34.80117], [-58.40905, -34.79527], [-58.4091, -34.79253], [-58.40541, -34.77582], [-58.4048, -34.77102], [-58.4007, -34.75187], [-58.39745, -34.73541]] },
+  { code: 'LZ_CAMINO_NEGRO', name: 'Camino Negro', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.74432, centerLng: -58.42956,
+    coordinates: [[-58.46058, -34.70486], [-58.46048, -34.70538], [-58.45808, -34.7072], [-58.45815, -34.70753], [-58.45796, -34.70773], [-58.45657, -34.70786], [-58.45598, -34.70825], [-58.4562, -34.7089], [-58.45548, -34.70955], [-58.44791, -34.71895], [-58.43776, -34.73189], [-58.43484, -34.73588], [-58.43341, -34.73862], [-58.42986, -34.74328], [-58.42961, -34.74376], [-58.42956, -34.74432], [-58.43027, -34.74744], [-58.43072, -34.74816], [-58.43139, -34.74869], [-58.43544, -34.75082], [-58.4359, -34.75129], [-58.436, -34.75162], [-58.43587, -34.75214], [-58.43227, -34.75735], [-58.43113, -34.76018], [-58.43047, -34.76229], [-58.43068, -34.76293], [-58.43298, -34.76451], [-58.43421, -34.76552], [-58.43441, -34.76631]] },
+  { code: 'LZ_PASCO', name: 'Av. Eva Perón (ex Pasco)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.75645, centerLng: -58.3513,
+    coordinates: [[-58.39298, -34.77791], [-58.37795, -34.76973], [-58.36994, -34.76555], [-58.3513, -34.75645], [-58.34081, -34.75095], [-58.33935, -34.75045]] },
+  { code: 'LZ_ALSINA', name: 'Av. Alsina (Banfield)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.74047, centerLng: -58.39271,
+    coordinates: [[-58.39634, -34.7612], [-58.39538, -34.75511], [-58.39271, -34.74047], [-58.39171, -34.7363]] },
+  { code: 'LZ_ALMIRANTE_BROWN', name: 'Av. Almirante Brown (Temperley)', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.77704, centerLng: -58.3916,
+    coordinates: [[-58.39634, -34.76133], [-58.39666, -34.76476], [-58.39644, -34.77009], [-58.3916, -34.77704], [-58.39139, -34.77751], [-58.38957, -34.78242], [-58.38915, -34.78713]] },
+  { code: 'LZ_MEEKS', name: 'Av. Meeks', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.76409, centerLng: -58.39863,
+    coordinates: [[-58.39825, -34.76095], [-58.39865, -34.76331], [-58.39863, -34.76409], [-58.39778, -34.77272], [-58.39699, -34.77916]] },
+  { code: 'LZ_ANTARTIDA', name: 'Av. Antártida Argentina', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.80429, centerLng: -58.43744,
+    coordinates: [[-58.43896, -34.80515], [-58.4389, -34.80488], [-58.43744, -34.80429], [-58.41507, -34.79296], [-58.40834, -34.78925]] },
+  { code: 'LZ_GARIBALDI', name: 'Av. Garibaldi', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.78193, centerLng: -58.42527,
+    coordinates: [[-58.44018, -34.78864], [-58.43251, -34.78466], [-58.42527, -34.78193], [-58.42357, -34.78113], [-58.39832, -34.76765]] },
+  { code: 'LZ_JUAN_XXIII', name: 'Av. Juan XXIII', category: 'AVENIDA_PRINCIPAL', isCabaAccess: false,
+    centerLat: -34.76729, centerLng: -58.43675,
+    coordinates: [[-58.45819, -34.7787], [-58.43742, -34.76795], [-58.43675, -34.76729], [-58.43462, -34.76614]] },
 ];

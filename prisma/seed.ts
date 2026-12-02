@@ -4,6 +4,7 @@ import {
 } from '../src/lib/avellaneda-network';
 import { OSM_SIGNALS } from '../src/lib/osm-signals';
 import { OSM_SIGNALS_ZS } from '../src/lib/osm-signals-zs';
+import { OSM_SIGNALS_LZ } from '../src/lib/osm-signals-lz';
 import { SIGNAL_MERGES, SIGNAL_MOVES } from '../src/lib/signal-cleanup';
 import { OSM_PARKING } from '../src/lib/osm-parking';
 import { parseDataUrl } from '../src/lib/photos';
@@ -134,8 +135,8 @@ async function main() {
   const loadedOsm = new Set(existing.map((s) => s.externalApiId).filter(Boolean));
   const meters = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
     Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180));
-  // Avellaneda, Lanús y Quilmes.
-  const allOsmSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS];
+  // Avellaneda, Lanús, Quilmes y Lomas de Zamora.
+  const allOsmSignals = [...OSM_SIGNALS, ...OSM_SIGNALS_ZS, ...OSM_SIGNALS_LZ];
   const toCreate = allOsmSignals.filter((s) =>
     !loadedOsm.has(`osm:${s.osmId}`) && !existing.some((e) => meters(e, s) < 50));
   if (toCreate.length) {

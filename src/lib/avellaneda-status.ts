@@ -50,7 +50,7 @@ export function computeAvellanedaAhora(
   let label: string;
   let emoji: string;
   if (problems === 0) { status = 'NORMAL'; label = 'Circulación normal'; emoji = '\u{1F7E2}'; }
-  // La zona cubre tres partidos: los umbrales miran sobre todo las avenidas, no las calles chicas.
+  // La zona cubre varios partidos: los umbrales miran sobre todo las avenidas, no las calles chicas.
   else if (avenueCuts >= 3 || serious >= 5 || criticalCorridors >= 3) { status = 'CRITICO'; label = 'Tránsito crítico'; emoji = '\u{1F534}'; }
   else if (avenueCuts >= 1 || serious >= 2 || avenueJams >= 5 || citizenCuts > 0 || criticalCorridors > 0 || totalCuts >= 12) { status = 'COMPLICADO'; label = 'Tránsito complicado'; emoji = '\u{1F7E0}'; }
   else { status = 'MODERADO'; label = 'Tránsito con demoras'; emoji = '\u{1F7E1}'; }

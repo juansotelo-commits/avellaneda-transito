@@ -8,7 +8,7 @@ import { COVERAGE_BOX } from '@/lib/coverage';
  */
 
 // Avellaneda y alrededores (sur de CABA hasta Pompeya, Lanús, Quilmes norte): oeste, sur, este, norte.
-// Recuadro de la zona cubierta (Avellaneda, Lanús y Quilmes), más un margen para los accesos a CABA.
+// Recuadro de la zona cubierta, más un margen para los accesos a CABA.
 const BBOX = [COVERAGE_BOX.minLng, COVERAGE_BOX.minLat, COVERAGE_BOX.maxLng, COVERAGE_BOX.maxLat + 0.01].map((v) => v.toFixed(3)).join(',');
 const FIELDS =
   '{incidents{type,geometry{type,coordinates},properties{id,iconCategory,magnitudeOfDelay,' +

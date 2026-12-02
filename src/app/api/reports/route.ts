@@ -17,7 +17,7 @@ const ReportSchema = z.object({
     'CALLE_CORTADA', 'AVENIDA_CORTADA', 'ACCIDENTE',
     'TRANSITO_DETENIDO', 'TRANSITO_INTENSO', 'OBRA', 'ANIEGO', 'OTRO',
   ]),
-  // Dentro del recuadro de la zona cubierta (Avellaneda, Lanús y Quilmes).
+  // Dentro del recuadro de la zona cubierta.
   lat: z.number().min(COVERAGE_BOX.minLat).max(COVERAGE_BOX.maxLat),
   lng: z.number().min(COVERAGE_BOX.minLng).max(COVERAGE_BOX.maxLng),
   description: z.string().max(400).optional(),

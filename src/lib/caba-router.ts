@@ -56,6 +56,15 @@ export const CABA_ROUTES: CabaRouteOption[] = [
     corridorCodes: ['QL_CAMINO_BELGRANO', 'AV_MITRE', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
     suitableOrigins: ['bernal', 'quilmes-centro', 'solano'],
     suitableDestinations: ['constitucion', 'barracas', 'centro'] },
+  // Desde Lomas de Zamora
+  { id: 'ruta-lomas-yrigoyen', name: 'Av. H. Yrigoyen (Lomas) → Av. H. Yrigoyen (Lanús) → Nuevo Puente Pueyrredón',
+    corridorCodes: ['LZ_YRIGOYEN', 'LN_YRIGOYEN', 'AV_YRIGOYEN', 'PUENTE_PUEYRREDON'], accessBridge: 'Nuevo Puente Pueyrredón',
+    suitableOrigins: ['lomas-centro', 'banfield', 'temperley'],
+    suitableDestinations: ['centro', 'constitucion', 'norte', 'barracas', 'puerto-madero', 'la-boca'] },
+  { id: 'ruta-lomas-camino-negro', name: 'Camino Negro → Puente La Noria → Av. Gral. Paz',
+    corridorCodes: ['LZ_CAMINO_NEGRO'], accessBridge: 'Puente La Noria',
+    suitableOrigins: ['lomas-centro', 'villa-fiorito', 'banfield'],
+    suitableDestinations: ['oeste', 'barracas'] },
 ];
 
 export interface CabaAnalysisResult {

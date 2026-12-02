@@ -221,8 +221,10 @@ describe('cortes que se repiten', async () => {
 
 describe('estado por barrio', async () => {
   const { barrioAt, barrioStatuses, BARRIOS } = await import('@/lib/barrios');
-  it('reconoce las localidades de los tres partidos por su ubicación', () => {
-    expect(BARRIOS).toHaveLength(22);
+  it('reconoce las localidades de todos los partidos por su ubicación', () => {
+    expect(BARRIOS).toHaveLength(36);
+    expect(barrioAt(-58.3925, -34.7445)?.name).toBe('Banfield');
+    expect(barrioAt(-58.3887, -34.7751)?.name).toBe('Temperley');
     expect(barrioAt(-58.375, -34.712)?.name).toBe('Lanús Este');
     expect(barrioAt(-58.396, -34.706)?.name).toBe('Lanús Oeste');
     expect(barrioAt(-58.2540, -34.7240)?.name).toBe('Quilmes');
@@ -239,7 +241,7 @@ describe('estado por barrio', async () => {
       reliability: 1, reportedAt: '', lastActivityAt: '' } as never;
     const out = barrioStatuses({ incidents: [cut], signals: [], live: [] });
     expect(out.find((b) => b.name === 'Wilde')).toMatchObject({ level: 'COMPLICADO', summary: '1 corte' });
-    expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(21);
+    expect(out.filter((b) => b.level === 'NORMAL')).toHaveLength(35);
   });
 });
 
@@ -271,8 +273,10 @@ describe('estado por barrio: huecos entre localidades', async () => {
 
 describe('zona cubierta', async () => {
   const { isInCoverage, partidoAt, COVERAGE_LABEL, inCoverageBox } = await import('@/lib/coverage');
-  it('cubre Avellaneda, Lanús y Quilmes, y nada más', () => {
-    expect(COVERAGE_LABEL).toBe('Avellaneda, Lanús y Quilmes');
+  it('cubre los cuatro partidos, y nada más', () => {
+    expect(COVERAGE_LABEL).toBe('Avellaneda, Lanús, Quilmes y Lomas de Zamora');
+    expect(partidoAt(-58.4013, -34.7609)?.name).toBe('Lomas de Zamora');
+    expect(isInCoverage(-58.3890, -34.8000)).toBe(false); // Adrogué
     expect(partidoAt(-58.3628, -34.6648)?.name).toBe('Avellaneda');
     expect(partidoAt(-58.3960, -34.7060)?.name).toBe('Lanús');
     expect(partidoAt(-58.2540, -34.7240)?.name).toBe('Quilmes');
@@ -320,4 +324,12 @@ describe('estado por barrio: cortes chicos en vivo pesan menos', async () => {
     const out = barrioStatuses({ incidents: [], signals: [], live: [corte(-58.3050, -34.7040)] });
     expect(out.find((b) => b.name === 'Don Bosco')?.level).toBe('MODERADO');
   });
+});
+
+describe('Ir a CABA desde Lomas de Zamora', async () => {
+  const { analyzeRoutesToCaba } = await import('@/lib/caba-router');
+  const run = (originZone: string, destinationZone: string) =>
+    analyzeRoutesToCaba({ originZone, destinationZone, incidents: [], signals: [], liveIncidents: [] }).recommendedRoute;
+  it('desde Temperley al centro, por Yrigoyen', () => expect(run('temperley', 'centro')).toContain('Yrigoyen (Lomas)'));
+  it('desde Villa Fiorito al oeste, por Camino Negro', () => expect(run('villa-fiorito', 'oeste')).toContain('Camino Negro'));
 });

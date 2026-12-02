@@ -76,12 +76,12 @@ export default function AdminHelpPage() {
 
         <Section id="zona" title="Qué zona cubre">
           <p>
-            La app cubre <B>{COVERAGE_LABEL}</B>. Un mismo Admin maneja los tres partidos: la bandeja, los semáforos, los cortes y el tablero incluyen todo.
+            La app cubre <B>{COVERAGE_LABEL}</B>. Un mismo Admin maneja todos los partidos: la bandeja, los semáforos, los cortes y el tablero incluyen todo.
           </p>
           <p>
             Cuando una búsqueda encuentra la misma esquina en dos partidos, el resultado dice de cuál es, por ejemplo «Mitre y Alsina (Avellaneda)» o «Mitre y Alsina (Quilmes)». Antes de publicar, fijate que sea la correcta.
           </p>
-          <Tip>Los semáforos de Lanús y Quilmes arrancan sin estado. Se van completando con los reportes de los vecinos o marcándolos desde la sección Semáforos.</Tip>
+          <Tip>Los semáforos de Lanús, Quilmes y Lomas de Zamora arrancan sin estado. Se van completando con los reportes de los vecinos o marcándolos desde la sección Semáforos.</Tip>
         </Section>
 
         <Section id="cuenta" title="Tu cuenta">

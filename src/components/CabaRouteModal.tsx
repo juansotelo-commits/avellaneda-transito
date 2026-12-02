@@ -58,6 +58,12 @@ export default function CabaRouteModal({ open, onClose }: { open: boolean; onClo
                   <option value="ezpeleta">Ezpeleta</option>
                   <option value="solano">{'San Francisco Solano'}</option>
                 </optgroup>
+                <optgroup label="Lomas de Zamora">
+                  <option value="lomas-centro">Lomas Centro</option>
+                  <option value="banfield">Banfield</option>
+                  <option value="temperley">Temperley</option>
+                  <option value="villa-fiorito">Villa Fiorito / Budge</option>
+                </optgroup>
               </select>
             </label>
             <label className="block text-[13px] font-semibold text-asfalto-suave">
